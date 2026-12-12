@@ -6,6 +6,17 @@
   var SIZES = { feed: [1080, 1350], story: [1080, 1920], square: [1080, 1080] };
   var F_HEAD = '"AdsSora", "Sora", system-ui, sans-serif';
   var F_BODY = '"AdsJakarta", "Plus Jakarta Sans", system-ui, sans-serif';
+  var F_EMO = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+
+  /* istilah per niche (assets/niche.js). Tanpa niche.js → istilah toko elektronik. */
+  var N_DEF = { id: 'elektronik', grup: 'Toko', tagline: 'Toko elektronik', cta: 'Chat / tanya stok', detail: 'SPEK LENGKAP', kenapa: 'belanja',
+    usp: ['Garansi resmi', 'Bisa cek barang dulu', 'Tukar tambah', 'Antar area {kota}'], tags: ['#elektronik{kota}', '#{kota}info'],
+    penutup: 'Tanya stok dulu boleh, mampir langsung juga boleh 🙌', kat: [] };
+  function NI(t) { return window.ADS_NICHE ? window.ADS_NICHE.get(t && t.niche) : N_DEF; }
+  function sub(s, t) { return String(s || '').replace(/\{kota\}/g, (t && t.kota) || 'Malang'); }
+  function grup(t) { return NI(t).grup || 'Toko'; }
+  function satuan(t) { return { Kuliner: 'porsi', Jasa: 'slot' }[grup(t)] || 'unit'; }
+  function defUsp(t) { return (t.usp && t.usp.length ? t.usp : NI(t).usp.map(function (u) { return sub(u, t); })); }
 
   /* ---------- util warna ---------- */
   function hexToRgb(h) {
@@ -156,13 +167,35 @@
     }
     ctx.restore();
   }
-  function drawProduct(ctx, img, kind, x, y, w, h, acc) {
+  /* ilustrasi non-perangkat (kuliner, bangunan, jasa): emoji besar di atas "panggung" bulat */
+  function emojiOf(t, kind) {
+    var k = window.ADS_NICHE ? window.ADS_NICHE.kat(t && t.niche, kind) : null;
+    return (k && k.e) || '';
+  }
+  function drawEmoji(ctx, e, x, y, w, h, acc) {
+    var cx = x + w / 2, cy = y + h / 2, r = Math.min(w, h) * 0.46;
+    ctx.save();
+    var g = ctx.createRadialGradient(cx, cy - r * 0.2, r * 0.1, cx, cy, r);
+    g.addColorStop(0, alpha('#ffffff', 0.32)); g.addColorStop(1, alpha(acc, 0.22));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = alpha(acc, 0.55); ctx.lineWidth = 6; ctx.setLineDash([2, 16]); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy, r + 18, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    shadow(ctx, cx, cy + r * 0.62, r * 1.3, r * 0.16);
+    var px = r * 1.15;
+    ctx.font = Math.round(px) + 'px ' + F_EMO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(e, cx, cy + px * 0.04);
+    ctx.restore(); ctx.textAlign = 'left';
+  }
+  function drawProduct(ctx, img, kind, x, y, w, h, acc, t) {
     if (img && img.width) {
       var s = Math.min(w / img.width, h / img.height);
       var iw = img.width * s, ih = img.height * s;
       shadow(ctx, x + w / 2, y + (h + ih) / 2, iw * 0.9, h * 0.06);
       ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
-    } else drawDevice(ctx, kind, x, y, w, h, acc);
+      return;
+    }
+    var e = emojiOf(t, kind);
+    if (e) drawEmoji(ctx, e, x, y, w, h, acc); else drawDevice(ctx, kind, x, y, w, h, acc);
   }
 
   /* ---------- elemen bersama ---------- */
@@ -180,7 +213,7 @@
     fit(ctx, nm, 800, 40, F_HEAD, W - pad * 2 - s - 24 - (right ? 260 : 0), 24);
     ctx.fillText(nm, pad + s + 22, y + s / 2 - 13);
     font(ctx, 600, 24); ctx.globalAlpha = 0.72;
-    ctx.fillText(t.tagline || ('Toko elektronik · ' + (t.kota || 'Malang')), pad + s + 22, y + s / 2 + 22);
+    ctx.fillText(t.tagline || (sub(NI(t).tagline, t) + ' · ' + (t.kota || 'Malang')), pad + s + 22, y + s / 2 + 22);
     ctx.globalAlpha = 1;
     if (right) {
       font(ctx, 800, 26, F_HEAD);
@@ -201,7 +234,7 @@
     ctx.fillStyle = fg;
     fit(ctx, wa || 'Chat WhatsApp', 800, 40, F_HEAD, W * 0.46, 26);
     ctx.fillText(wa || 'Chat WhatsApp', pad + 72, y + fh / 2 - 12);
-    font(ctx, 600, 22); ctx.globalAlpha = 0.75; ctx.fillText('Chat / tanya stok', pad + 72, y + fh / 2 + 24); ctx.globalAlpha = 1;
+    font(ctx, 600, 22); ctx.globalAlpha = 0.75; ctx.fillText(NI(t).cta, pad + 72, y + fh / 2 + 24); ctx.globalAlpha = 1;
     var addr = t.alamat || (t.kota || 'Malang');
     ctx.textAlign = 'right';
     var aw = W * 0.4;
@@ -267,7 +300,7 @@
     header(ctx, t, W, pad, pad, ink, c2, onColor(c2), right);
     var story = H / W > 1.4;
     var imgY = pad + 120, imgH = story ? H * 0.36 : H * 0.34;
-    drawProduct(ctx, img, p.kategori, pad, imgY, W - pad * 2, imgH, c2);
+    drawProduct(ctx, img, p.kategori, pad, imgY, W - pad * 2, imgH, c2, t);
     var d = diskonPct(p);
     if (d) badge(ctx, 'HEMAT ' + d + '%', W - pad - 110, imgY + 40, '#ff4d3d', '#fff', 34, 0.12);
     var y = imgY + imgH + (story ? 60 : 30);
@@ -296,7 +329,7 @@
     ctx.fillText(per, pad, pad + 226);
     font(ctx, 700, 34); ctx.fillText('/bulan  ·  ' + ten + 'x', pad, pad + 236 + px);
     var imgY = H * 0.5 - (story ? 120 : 150), imgH = story ? H * 0.32 : H * 0.36;
-    drawProduct(ctx, img, p.kategori, pad, imgY, W - pad * 2, imgH, c2);
+    drawProduct(ctx, img, p.kategori, pad, imgY, W - pad * 2, imgH, c2, t);
     var y = imgY + imgH + 30;
     ctx.fillStyle = '#10131f';
     y = block(ctx, p.nama || 'Nama Produk', pad, y, W - pad * 2, 56, { lines: 2 });
@@ -314,10 +347,10 @@
     header(ctx, t, W, pad, pad, '#10131f', c1, onColor(c1));
     var story = H / W > 1.4;
     var imgY = pad + 110, imgH = story ? H * 0.3 : H * 0.3;
-    drawProduct(ctx, img, p.kategori, pad + 40, imgY, W - pad * 2 - 80, imgH, c1);
+    drawProduct(ctx, img, p.kategori, pad + 40, imgY, W - pad * 2 - 80, imgH, c1, t);
     var y = imgY + imgH + 40;
     ctx.fillStyle = c1; font(ctx, 800, 26, F_HEAD); ctx.textBaseline = 'top';
-    ctx.fillText('SPEK LENGKAP', pad, y);
+    ctx.fillText(p.label || NI(t).detail, pad, y);
     ctx.fillStyle = '#10131f';
     y = block(ctx, p.nama || 'Nama Produk', pad, y + 40, W - pad * 2, 54, { lines: 2 });
     y += 18;
@@ -338,7 +371,7 @@
       ctx.fillStyle = c2; rr(ctx, pad, y + 12, W - pad * 2, 84, 20); ctx.fill();
       ctx.fillStyle = onColor(c2); font(ctx, 800, 44, F_HEAD); ctx.textBaseline = 'middle';
       ctx.fillText(harga, pad + 28, y + 56);
-      font(ctx, 700, 24); ctx.textAlign = 'right'; ctx.fillText(p.badge || 'Ready stok', W - pad - 28, y + 56); ctx.textAlign = 'left';
+      font(ctx, 700, 24); ctx.textAlign = 'right'; ctx.fillText(p.badge || (grup(t) === 'Toko' ? 'Ready stok' : 'Tersedia'), W - pad - 28, y + 56); ctx.textAlign = 'left';
     }
     footer(ctx, t, W, H, pad, '#10131f', '#fff', c2);
   };
@@ -357,13 +390,13 @@
     ctx.fillText(p.headline || '⚡ FLASH SALE ⚡', 0, 4);
     ctx.restore(); ctx.textAlign = 'left';
     var imgY = pad + 300, imgH = story ? H * 0.32 : H * 0.28;
-    drawProduct(ctx, img, p.kategori, pad, imgY, W - pad * 2, imgH, c2);
+    drawProduct(ctx, img, p.kategori, pad, imgY, W - pad * 2, imgH, c2, t);
     var y = imgY + imgH + 30;
     ctx.fillStyle = '#fff';
     y = block(ctx, p.nama || 'Nama Produk', pad, y, W - pad * 2, 58, { lines: 2 });
     var py = y + 20;
     y = priceBlock(ctx, p, pad, py, W - pad * 2 - 330, c2, 'rgba(255,255,255,0.6)', story ? 110 : 92);
-    var info = [p.sampai ? 'Sampai ' + p.sampai : 'Waktu terbatas', p.stok ? 'Sisa ' + p.stok + ' unit' : 'Stok terbatas'];
+    var info = [p.sampai ? 'Sampai ' + p.sampai : 'Waktu terbatas', p.stok ? 'Sisa ' + p.stok + ' ' + satuan(t) : (grup(t) === 'Jasa' ? 'Kuota terbatas' : 'Stok terbatas')];
     var bx = W - pad - 300, bh = Math.max(140, y - py), by = py;
     ctx.fillStyle = alpha('#ffffff', 0.08); rr(ctx, bx, by, 300, bh, 22); ctx.fill();
     ctx.strokeStyle = c2; ctx.lineWidth = 3; rr(ctx, bx, by, 300, bh, 22); ctx.stroke();
@@ -381,8 +414,8 @@
     header(ctx, t, W, pad, pad, ink, c2, onColor(c2));
     var story = H / W > 1.4;
     ctx.fillStyle = ink; ctx.textBaseline = 'top';
-    var y = block(ctx, 'Kenapa belanja di ' + (t.nama || 'toko kami') + '?', pad, pad + 140, W - pad * 2, story ? 78 : 66, { lines: 3 });
-    var usp = (t.usp && t.usp.length ? t.usp : ['Garansi resmi', 'Bisa cek barang dulu', 'Tukar tambah', 'Antar area ' + (t.kota || 'Malang')]).slice(0, 4);
+    var y = block(ctx, 'Kenapa ' + NI(t).kenapa + ' di ' + (t.nama || 'toko kami') + '?', pad, pad + 140, W - pad * 2, story ? 78 : 66, { lines: 3 });
+    var usp = defUsp(t).slice(0, 4);
     y += 40;
     var ratingH = t.rating ? 170 : 40;
     var colW = (W - pad * 2 - 24) / 2, cardH = Math.max(170, Math.min(story ? 340 : 280, (H - 128 - y - ratingH - 48) / 2));
@@ -407,12 +440,75 @@
     footer(ctx, t, W, H, pad, mix(c1, '#000', 0.75), '#fff', c2);
   };
 
+  /* "Nama item - 25000" / "Kiloan: 7rb/kg" / "Semen 50kg | Rp65.000" → {nama, harga} */
+  function menuItems(p) {
+    return specs(p).map(function (s) {
+      s = String(s);
+      var m = s.match(/^(.+?)\s*(?:[-–—:|=]|\.{2,})\s*(?:rp\.?\s*)?(\d[\d.,]*)\s*(rb|ribu|k|jt|juta)?\s*(\/\s*\S+)?\s*$/i);
+      if (!m) return { nama: s, harga: '' };
+      var h = m[3] ? 'Rp' + m[2] + (/^j/i.test(m[3]) ? 'jt' : 'rb') : fmtRp(m[2]);
+      return { nama: m[1].trim(), harga: h + (m[4] ? m[4].replace(/\s+/g, '') : '') };
+    });
+  }
+
+  T.menu = function (ctx, W, H, t, p, img) {
+    var c1 = t.warna1 || '#13306b', c2 = t.warna2 || '#ffd23f', pad = 64, ink = '#10131f';
+    ctx.fillStyle = mix(c1, '#ffffff', 0.92); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = alpha(c2, 0.35); ctx.beginPath(); ctx.arc(W * 0.92, H * 0.2, W * 0.36, 0, Math.PI * 2); ctx.fill();
+    header(ctx, t, W, pad, pad, ink, c1, onColor(c1));
+    var story = H / W > 1.4, sq = H / W < 1.1;
+    var top = pad + 124, ill = sq ? 210 : 270;
+    drawProduct(ctx, img, p.kategori, W - pad - ill, top - 6, ill, ill, c2, t);
+    var label = p.label || (grup(t) === 'Kuliner' ? 'MENU' : 'DAFTAR HARGA');
+    ctx.fillStyle = c1; font(ctx, 800, 26, F_HEAD); ctx.textBaseline = 'top'; ctx.fillText(label, pad, top + 8);
+    ctx.fillStyle = ink;
+    var y = block(ctx, p.nama || (grup(t) === 'Kuliner' ? 'Menu andalan kami' : 'Harga terbaru'), pad, top + 48, W - pad * 2 - ill - 24, sq ? 54 : 66, { lines: 3 });
+    y = Math.max(y, top + ill - 10) + 26;
+    var items = menuItems(p), bonusH = p.bonus ? 64 : 0;
+    var maxY = H - 128 - 30 - bonusH;
+    var rowH = story ? 96 : (sq ? 64 : 82);
+    var n = Math.max(0, Math.min(items.length, 8, Math.floor((maxY - y - 24) / rowH)));
+    if (n) rowH = Math.max(rowH, Math.min(story ? 124 : (sq ? 72 : 104), Math.floor((maxY - y - 24) / n)));
+    if (!n) {
+      ctx.fillStyle = '#6b7089'; font(ctx, 600, 26); ctx.fillText('Tulis isi di kolom detail: "Nama item - 25000"', pad, y + 10);
+      y += 60;
+    } else {
+      ctx.fillStyle = '#ffffff'; rr(ctx, pad, y, W - pad * 2, n * rowH + 24, 26); ctx.fill();
+      var yy = y + 12;
+      items.slice(0, n).forEach(function (it, i) {
+        if (i) { ctx.fillStyle = '#eceef4'; ctx.fillRect(pad + 28, yy, W - pad * 2 - 56, 2); }
+        var mid = yy + rowH / 2;
+        ctx.textBaseline = 'middle';
+        var pw = 0;
+        if (it.harga) {
+          ctx.fillStyle = c1; fit(ctx, it.harga, 800, sq ? 32 : 38, F_HEAD, 330, 22);
+          pw = ctx.measureText(it.harga).width;
+          ctx.textAlign = 'right'; ctx.fillText(it.harga, W - pad - 28, mid + 1); ctx.textAlign = 'left';
+        }
+        ctx.fillStyle = ink;
+        var nmMax = W - pad * 2 - 56 - (pw ? pw + 40 : 0);
+        fit(ctx, it.nama, 700, sq ? 28 : 32, F_BODY, nmMax, 18);
+        ctx.fillText(it.nama, pad + 28, mid + 1);
+        if (pw) {
+          var nx = pad + 28 + ctx.measureText(it.nama).width + 16, ex = W - pad - 28 - pw - 16;
+          ctx.fillStyle = '#c3c7d4';
+          for (var d = nx; d < ex; d += 14) { ctx.beginPath(); ctx.arc(d, mid + 8, 2.2, 0, Math.PI * 2); ctx.fill(); }
+        }
+        yy += rowH;
+      });
+      y += n * rowH + 24;
+    }
+    if (p.bonus) { ctx.fillStyle = ink; font(ctx, 700, 30); ctx.textBaseline = 'top'; fit(ctx, '🎁 ' + p.bonus, 700, 30, F_BODY, W - pad * 2, 20); ctx.fillText('🎁 ' + p.bonus, pad, y + 20); }
+    footer(ctx, t, W, H, pad, c1, onColor(c1), c2);
+  };
+
   var TEMPLATES = [
     { id: 'harga', nama: 'Harga Kilat', ket: 'Produk + harga promo besar' },
     { id: 'cicilan', nama: 'Cicilan Ringan', ket: 'Fokus cicilan per bulan' },
-    { id: 'spek', nama: 'Spek Lengkap', ket: 'Daftar spesifikasi, edukatif' },
+    { id: 'spek', nama: 'Detail Lengkap', ket: 'Spek / isi paket / fasilitas' },
     { id: 'flash', nama: 'Flash Sale', ket: 'Mendesak, stok & waktu terbatas' },
-    { id: 'trust', nama: 'Kenapa Toko Kami', ket: 'Bangun kepercayaan, rating' }
+    { id: 'trust', nama: 'Kenapa Kami', ket: 'Bangun kepercayaan, rating' },
+    { id: 'menu', nama: 'Menu / Daftar Harga', ket: 'Banyak item + harga sekaligus' }
   ];
 
   function render(canvas, id, format, toko, produk, img) {
@@ -439,23 +535,27 @@
 
   /* ---------- caption ---------- */
   function slugTag(s) { return '#' + String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
-  var KAT = { laptop: 'laptop', hp: 'hp', tablet: 'tablet', tv: 'tv', monitor: 'monitor' };
   function caption(id, t, p) {
-    var k = KAT[p.kategori] || 'elektronik', kota = t.kota || 'Malang';
+    var N = NI(t), kota = t.kota || 'Malang';
     var harga = fmtRp(p.hargaPromo || p.harga), normal = p.hargaPromo ? fmtRp(p.harga) : '';
     var sp = specs(p).slice(0, 5).map(function (s) { return '✅ ' + s; }).join('\n');
     var wa = fmtWa(t.wa);
+    var det = String(p.label || N.detail).toLowerCase(); det = det.charAt(0).toUpperCase() + det.slice(1);
     var head = {
       harga: '🔥 ' + (p.badge || 'PROMO') + ' ' + (p.nama || '') + '!',
       cicilan: '💳 ' + (p.nama || '') + ' bisa dicicil, ringan banget!',
-      spek: '📋 Spek lengkap ' + (p.nama || '') + ', cek dulu sebelum beli 👇',
-      flash: '⚡ FLASH SALE ' + (p.nama || '') + ', ' + (p.stok ? 'cuma ' + p.stok + ' unit!' : 'stok terbatas!'),
-      trust: '🤝 Belanja ' + k + ' di ' + kota + '? Ini alasan pelanggan balik lagi ke ' + (t.nama || 'kami') + '.'
+      spek: '📋 ' + det + ' ' + (p.nama || '') + ', cek dulu 👇',
+      flash: '⚡ FLASH SALE ' + (p.nama || '') + ', ' + (p.stok ? 'cuma ' + p.stok + ' ' + satuan(t) + '!' : (grup(t) === 'Jasa' ? 'kuota terbatas!' : 'stok terbatas!')),
+      trust: '🤝 Cari tempat ' + N.kenapa + ' di ' + kota + '? Ini alasan pelanggan balik lagi ke ' + (t.nama || 'kami') + '.',
+      menu: '📋 ' + (p.nama || (grup(t) === 'Kuliner' ? 'Menu andalan' : 'Daftar harga terbaru')) + ' di ' + (t.nama || 'tempat kami') + ' 👇'
     }[id] || '';
     var body = [];
     if (id === 'trust') {
-      (t.usp && t.usp.length ? t.usp : ['Garansi resmi', 'Bisa cek barang dulu', 'Tukar tambah']).forEach(function (u) { body.push('✅ ' + u); });
+      defUsp(t).forEach(function (u) { body.push('✅ ' + u); });
       if (t.rating) body.push('\n⭐ ' + t.rating + ' di Google Maps' + (t.ulasan ? ' (' + t.ulasan + ' ulasan)' : ''));
+    } else if (id === 'menu') {
+      menuItems(p).slice(0, 10).forEach(function (it) { body.push('• ' + it.nama + (it.harga ? ': ' + it.harga : '')); });
+      if (p.bonus) body.push('\n🎁 ' + p.bonus);
     } else {
       if (sp) body.push(sp);
       if (id === 'cicilan') {
@@ -467,10 +567,10 @@
       if (p.bonus) body.push('🎁 Bonus: ' + p.bonus);
       if (id === 'flash' && p.sampai) body.push('⏰ Berlaku sampai ' + p.sampai);
     }
-    var cta = '\n📲 Chat WA: ' + (wa || '-') + '\n📍 ' + (t.alamat || kota) + '\n\nTanya stok dulu boleh, mampir langsung juga boleh 🙌';
-    var tags = [slugTag(k + kota), slugTag('toko' + k + kota), slugTag(kota + 'info'), slugTag(k + 'murah' + kota), slugTag(t.nama)];
-    if (k === 'laptop') tags.push('#laptopmurah', '#laptopkuliah');
-    if (k === 'hp') tags.push('#hpmurah', '#hpbaru');
+    var cta = '\n📲 Chat WA: ' + (wa || '-') + '\n📍 ' + (t.alamat || kota) + '\n\n' + sub(N.penutup, t);
+    var kt = kota.toLowerCase().replace(/[^a-z0-9]/g, '');
+    var tags = [];
+    N.tags.concat([slugTag(t.nama)]).forEach(function (g) { g = String(g).replace(/\{kota\}/g, kt); if (g.length > 1 && tags.indexOf(g) < 0) tags.push(g); });
     return head + '\n\n' + body.join('\n') + cta + '\n\n' + tags.join(' ');
   }
 
@@ -486,5 +586,11 @@
     return fontsReady;
   }
 
-  window.AdsEngine = { SIZES: SIZES, TEMPLATES: TEMPLATES, render: render, caption: caption, loadFonts: loadFonts, fmtRp: fmtRp, fmtWa: fmtWa, drawDevice: drawDevice };
+  /* template yang cocok untuk niche toko ini (urutan = rekomendasi) */
+  function templatesFor(t) {
+    var ids = (NI(t).tpl || TEMPLATES.map(function (x) { return x.id; }));
+    return ids.map(function (id) { return TEMPLATES.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+  }
+
+  window.AdsEngine = { SIZES: SIZES, TEMPLATES: TEMPLATES, templatesFor: templatesFor, render: render, caption: caption, menuItems: menuItems, loadFonts: loadFonts, fmtRp: fmtRp, fmtWa: fmtWa, drawDevice: drawDevice };
 })();

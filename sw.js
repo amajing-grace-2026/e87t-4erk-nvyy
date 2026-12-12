@@ -1,8 +1,8 @@
 /* Amajing Ads — service worker: tampilan aplikasi tetap terbuka walau sinyal lemah.
    Data (Apps Script) tidak pernah di-cache. Naikkan VERSI setiap kali file berubah. */
-var VERSI = 'amajing-ads-v1';
+var VERSI = 'amajing-ads-v2';
 var FILES = ['dasbor/index.html', 'dasbor/dasbor.css', 'dasbor/dasbor.js', 'dasbor/demo-data.js', 'pabrik/index.html', 'pitch/index.html',
-  'assets/brand.css', 'assets/config.js', 'assets/engine.js', 'assets/contoh.js', 'assets/fonts/Sora.ttf', 'assets/fonts/Jakarta.ttf',
+  'assets/brand.css', 'assets/config.js', 'assets/niche.js', 'assets/engine.js', 'assets/contoh.js', 'assets/fonts/Sora.ttf', 'assets/fonts/Jakarta.ttf',
   'assets/icon-192.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });

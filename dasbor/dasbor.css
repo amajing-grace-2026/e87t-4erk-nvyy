@@ -63,7 +63,7 @@ textarea { min-height: 110px; resize: vertical; line-height: 1.45; }
 fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 4px 12px 12px; margin: 14px 0; }
 legend { font: 800 13px var(--f-head); padding: 0 6px; }
 
-.tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 .tabbar button { position: relative; background: none; border: 0; padding: 8px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; color: var(--sub); }
 .tabbar i { font-style: normal; font-size: 20px; line-height: 1.2; }
 .tabbar span { font: 700 11px var(--f-body); }
@@ -84,3 +84,5 @@ legend { font: 800 13px var(--f-head); padding: 0 6px; }
 .toast.on { opacity: 1; }
 .links a { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; text-decoration: none; font-weight: 700; }
 .links a small { color: var(--sub); font-weight: 500; display: block; margin-top: 2px; }
+.stars { color: #e0a800; letter-spacing: 1px; }
+.card.niche .name { font-size: 16px; }

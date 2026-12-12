@@ -7,7 +7,9 @@
   var LS = 'amajingAds.dasbor';
   var cfg = loadCfg();
   var D = null;              // data dari server
-  var tab = 'hari', filter = 'Semua', q = '';
+  var tab = 'hari', filter = 'Semua', q = '', nf = '', area = 'Kota Malang';
+  var NN = window.ADS_NICHE;
+  var AREA = ['Kota Malang', 'Lowokwaru', 'Klojen', 'Blimbing', 'Sukun', 'Kedungkandang', 'Kota Batu', 'Singosari', 'Lawang', 'Kepanjen'];
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var view = $('#view');
 
@@ -42,6 +44,10 @@
       .replace(/\{toko\}/g, o.toko || 'toko Anda')
       .replace(/\{sapaan\}/g, o.sapaan || 'Kak');
   }
+  function nicheOf(l) { return l['Niche'] || NN.tebak(l['Kategori']) || ''; }
+  function nicheNama(id) { return id ? NN.get(id).nama : 'Belum diisi'; }
+  function stars(n) { return '★'.repeat(n) + '☆'.repeat(5 - n); }
+  function mapsUrl(n, a) { return 'https://www.google.com/maps/search/' + encodeURIComponent(n.cari[0] + ' ' + (/^Kota |^Kab/.test(a) ? a : a + ' Malang')); }
   function lead(no) { return (D.leads || []).filter(function (l) { return String(l['No']) === String(no); })[0]; }
   function sentCount(no) { return (D.antrian || []).filter(function (a) { return String(a['No Lead']) === String(no) && (a['Status'] === 'WA dibuka' || a['Status'] === 'Terkirim'); }).length; }
   function openExternal(url) { var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
@@ -76,7 +82,7 @@
 
   /* ---------- navigasi ---------- */
   document.querySelectorAll('.tabbar button').forEach(function (b) {
-    b.onclick = function () { tab = b.dataset.tab; document.querySelectorAll('.tabbar button').forEach(function (x) { x.removeAttribute('aria-current'); }); b.setAttribute('aria-current', 'page'); render(); window.scrollTo(0, 0); };
+    b.onclick = function () { goTab(b.dataset.tab); };
   });
   $('#refresh').onclick = function () { load(); };
 
@@ -85,7 +91,7 @@
     var menunggu = (D.antrian || []).filter(function (a) { return a['Status'] === 'Menunggu'; });
     var due = followups();
     $('#dot-hari').textContent = (menunggu.length + due.length) || '';
-    ({ hari: vHari, leads: vLeads, pitch: vPitch, alat: vAlat })[tab](menunggu, due);
+    ({ hari: vHari, leads: vLeads, cari: vCari, pitch: vPitch, alat: vAlat })[tab](menunggu, due);
   }
 
   /* ---------- HARI INI ---------- */
@@ -208,18 +214,82 @@
     var chips = ['Semua', 'Baru', 'Dihubungi', 'Membalas', 'Meeting', 'Deal', 'Tahan', 'Stop'];
     var list = (D.leads || []).filter(function (l) {
       if (filter !== 'Semua' && l['Status'] !== filter) return false;
+      if (nf && nicheOf(l) !== nf) return false;
       if (q && (l['Nama Toko'] + ' ' + l['Kategori'] + ' ' + l['Alamat / Area']).toLowerCase().indexOf(q) < 0) return false;
       return true;
     }).sort(function (a, b) { return String(a['Prioritas']).localeCompare(String(b['Prioritas'])) || (Number(b['Skor Awal']) || 0) - (Number(a['Skor Awal']) || 0); });
     view.innerHTML = '<h1>Leads</h1><div class="search"><input type="search" id="q" placeholder="Cari toko…" value="' + esc(q) + '" aria-label="Cari toko"><button class="btn acc" id="add" style="flex:none">+ Tambah</button></div>' +
+      '<select id="nf" aria-label="Filter niche" style="margin:0 0 10px">' + nicheFilterOpt() + '</select>' +
       '<div class="chips">' + chips.map(function (c) { return '<button aria-pressed="' + (c === filter) + '" data-f="' + c + '">' + c + '</button>'; }).join('') + '</div>' +
       (list.length ? list.map(function (l) {
-        return '<div class="card lead" data-lead="' + esc(l['No']) + '" role="button" tabindex="0"><div class="sk">' + esc(l['Prioritas'] || '-') + '</div><div class="info"><div class="name">' + esc(l['Nama Toko']) + '</div><div class="meta">' + esc(l['Kategori'] || '') + ' · ' + esc(l['Alamat / Area'] || '') + '</div></div><span class="pill">' + esc(l['Status'] || '') + '</span></div>';
+        return '<div class="card lead" data-lead="' + esc(l['No']) + '" role="button" tabindex="0"><div class="sk">' + esc(l['Prioritas'] || '-') + '</div><div class="info"><div class="name">' + esc(l['Nama Toko']) + '</div><div class="meta">' + esc(nicheNama(nicheOf(l))) + ' · ' + esc(l['Alamat / Area'] || '') + '</div></div><span class="pill">' + esc(l['Status'] || '') + '</span></div>';
       }).join('') : '<div class="empty">Tidak ada lead.</div>');
     $('#q').oninput = function () { q = this.value.toLowerCase(); var pos = this.selectionStart; vLeads(); var i = $('#q'); i.focus(); i.setSelectionRange(pos, pos); };
     view.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { filter = b.dataset.f; vLeads(); }; });
-    $('#add').onclick = function () { formLead(null); };
+    $('#add').onclick = function () { formLead(null, nf ? { 'Niche': nf } : null); };
+    $('#nf').onchange = function () { nf = this.value; vLeads(); };
     bindCommon();
+  }
+  function nicheFilterOpt() {
+    var ada = {}; (D.leads || []).forEach(function (l) { var n = nicheOf(l); ada[n] = (ada[n] || 0) + 1; });
+    return '<option value="">Semua niche (' + (D.leads || []).length + ')</option>' + NN.list.filter(function (n) { return ada[n.id] || n.id === nf; }).map(function (n) {
+      return '<option value="' + n.id + '"' + (n.id === nf ? ' selected' : '') + '>' + esc(n.nama) + ' (' + (ada[n.id] || 0) + ')</option>';
+    }).join('');
+  }
+  function nicheSelect(id, val, extra) {
+    var g = {}; NN.list.forEach(function (n) { (g[n.grup] = g[n.grup] || []).push(n); });
+    return '<select id="' + id + '"' + (extra || '') + '><option value="">— pilih —</option>' + ['Toko', 'Kuliner', 'Jasa'].map(function (k) {
+      return '<optgroup label="' + k + '">' + (g[k] || []).map(function (n) { return '<option value="' + n.id + '"' + (n.id === val ? ' selected' : '') + '>' + esc(n.nama) + '</option>'; }).join('') + '</optgroup>';
+    }).join('') + '</select>';
+  }
+
+  /* ---------- CARI TARGET BARU ---------- */
+  function vCari() {
+    var bln = new Date(today() + 'T00:00:00').getMonth() + 1;
+    var R = (D.riset || []).filter(function (r) { return r['Status'] !== 'Selesai' && r['Status'] !== 'Batal'; });
+    var ada = {}; (D.leads || []).forEach(function (l) { var n = nicheOf(l); ada[n] = (ada[n] || 0) + 1; });
+    var h = '<h1>Cari target</h1><p class="muted">Pilih jenis usaha & area. Urutan: yang <b>sedang musim</b> dulu, lalu potensi closing. Skor adalah perkiraan awal, akan disesuaikan dengan hasil nyata.</p>' +
+      '<label for="c-area">Area</label><select id="c-area">' + AREA.map(function (a) { return '<option' + (a === area ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select>';
+    if (R.length) {
+      h += '<h3>Permintaan riset berjalan</h3>' + R.map(function (r) {
+        return '<div class="card"><div class="top"><div><div class="name">' + esc(nicheNama(r['Niche'])) + '</div><div class="meta">' + esc(r['Area']) + ' · ' + esc(r['Jumlah'] || 10) + ' toko · ' + esc(r['Dibuat'] || '') + '</div></div><span class="pill">' + esc(r['Status']) + '</span></div>' +
+          (r['Catatan'] ? '<div class="meta" style="margin-top:6px">' + esc(r['Catatan']) + '</div>' : '') + '</div>';
+      }).join('');
+    }
+    h += '<h3>Jenis usaha</h3>' + NN.urut(bln).map(function (n) {
+      var musim = NN.sedangMusim(n, bln);
+      return '<div class="card niche"><div class="top"><div><div class="name">' + esc(n.nama) + '</div><div class="meta"><span class="stars" aria-label="Potensi ' + n.skor + ' dari 5">' + stars(n.skor) + '</span> · ' + esc(n.grup) + ' · ' + (ada[n.id] || 0) + ' lead</div></div>' +
+        (musim ? '<span class="pill wa">Sedang musim</span>' : '') + '</div>' +
+        '<p class="meta" style="margin:8px 0 4px">' + esc(n.alasan) + '</p><p class="meta" style="margin:0 0 10px">Ramai: ' + esc(NN.musimTeks(n)) + ' · Paket awal: ' + esc(n.paket) + '</p>' +
+        '<div class="row"><a class="btn" target="_blank" rel="noopener" data-maps="' + n.id + '" href="' + esc(mapsUrl(n, area)) + '">Cari di Maps ↗</a><button class="btn acc" data-riset="' + n.id + '">Minta riset</button></div>' +
+        '<div class="row" style="margin-top:8px"><button class="btn" data-addn="' + n.id + '">+ Lead</button><a class="btn" href="../pabrik/index.html?niche=' + n.id + '">Contoh desain</a>' + (ada[n.id] ? '<button class="btn" data-lihat="' + n.id + '">Lihat lead</button>' : '') + '</div></div>';
+    }).join('');
+    view.innerHTML = h;
+    $('#c-area').onchange = function () {
+      area = this.value;
+      view.querySelectorAll('[data-maps]').forEach(function (a) { a.href = mapsUrl(NN.get(a.dataset.maps), area); });
+    };
+    view.querySelectorAll('[data-addn]').forEach(function (b) { b.onclick = function () { formLead(null, { 'Niche': b.dataset.addn, 'Alamat / Area': area === 'Kota Malang' ? '' : area }); }; });
+    view.querySelectorAll('[data-lihat]').forEach(function (b) { b.onclick = function () { nf = b.dataset.lihat; filter = 'Semua'; goTab('leads'); }; });
+    view.querySelectorAll('[data-riset]').forEach(function (b) { b.onclick = function () { mintaRiset(b.dataset.riset); }; });
+  }
+  function mintaRiset(id) {
+    var n = NN.get(id);
+    openSheet('Minta riset · ' + esc(n.nama),
+      '<p class="muted">Permintaan masuk ke tab <b>Riset</b> di Google Sheet. Claude akan mencari & memverifikasi toko di Google Maps (rating, ulasan, nomor WA bisnis, Instagram), memberi skor, lalu menambahkannya ke Leads dengan status <b>Baru</b>. Tidak ada pesan yang dikirim tanpa approval Anda.</p>' +
+      '<label for="r-area">Area</label><select id="r-area">' + AREA.map(function (a) { return '<option' + (a === area ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select>' +
+      '<label for="r-jml">Jumlah toko</label><select id="r-jml">' + [5, 10, 20].map(function (x) { return '<option' + (x === 10 ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
+      '<label for="r-cat">Catatan (opsional)</label><textarea id="r-cat" placeholder="mis. yang dekat kampus, rating di atas 4,5, belum punya IG rapi"></textarea>' +
+      '<div class="row" style="margin-top:14px"><button class="btn pri" id="r-save">Kirim permintaan</button></div>');
+    $('#r-save').onclick = function () {
+      api('tambahRiset', { niche: id, area: $('#r-area').value, jumlah: Number($('#r-jml').value), catatan: $('#r-cat').value.trim() })
+        .then(function () { closeSheet(); toast('Permintaan riset tersimpan'); load(true); }).catch(function (e) { toast('Gagal: ' + e.message, 4000); });
+    };
+  }
+  function goTab(t) {
+    tab = t;
+    document.querySelectorAll('.tabbar button').forEach(function (x) { if (x.dataset.tab === t) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    render(); window.scrollTo(0, 0);
   }
   function bindCommon() {
     view.querySelectorAll('[data-lead]').forEach(function (el) {
@@ -227,8 +297,8 @@
       el.onclick = go; el.onkeydown = function (e) { if (e.key === 'Enter') go(); };
     });
   }
-  function formLead(no) {
-    var l = no ? lead(no) : {};
+  function formLead(no, preset) {
+    var l = no ? lead(no) : (preset || {});
     var f = function (k, lbl, type) { return '<label for="f-' + k.replace(/\W/g, '') + '">' + lbl + '</label><input id="f-' + k.replace(/\W/g, '') + '" data-k="' + esc(k) + '" ' + (type ? 'type="' + type + '" ' : '') + 'value="' + esc(l[k] || '') + '">'; };
     var num = waNum(l['WA / Telepon']);
     var html = (no ? '<div class="row" style="margin-bottom:6px">' +
@@ -237,6 +307,7 @@
         (l['Instagram'] && !/^\(/.test(l['Instagram']) ? '<a class="btn" target="_blank" rel="noopener" href="https://instagram.com/' + esc(String(l['Instagram']).replace(/^@/, '')) + '">IG ↗</a>' : '') + '</div>' : '') +
       '<label for="f-st">Status</label><select id="f-st" data-k="Status">' + STATUS.map(function (s) { return '<option' + (s === (l['Status'] || 'Baru') ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
       f('Nama Toko', 'Nama toko') + '<div class="grid2"><div>' + f('WA / Telepon', 'WA / Telepon', 'tel') + '</div><div>' + f('Instagram', 'Instagram') + '</div></div>' +
+      '<label for="f-niche">Niche (jenis usaha)</label>' + nicheSelect('f-niche', nicheOf(l), ' data-k="Niche"') +
       f('Alamat / Area', 'Alamat') + '<div class="grid2"><div>' + f('Kategori', 'Kategori') + '</div><div>' + f('Prioritas', 'Prioritas (A/B/C)') + '</div></div>' +
       '<label for="f-relasi">Relasi kerja?</label><select id="f-relasi" data-k="Relasi Kerja? (isi Ya/Tidak)">' + ['', 'Tidak', 'Ya', 'Ya?'].map(function (s) { return '<option' + (s === (l['Relasi Kerja? (isi Ya/Tidak)'] || '') ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
       f('Slug Pitch', 'Slug pitch') + '<label for="f-cat">Catatan</label><textarea id="f-cat" data-k="Catatan Riset">' + esc(l['Catatan Riset'] || '') + '</textarea>' +
@@ -280,20 +351,22 @@
     d = d || {}; var t = d.toko || {}, pr = d.produk || [], au = d.audit || [];
     var inp = function (id, lbl, v, type) { return '<label for="' + id + '">' + lbl + '</label><input id="' + id + '" ' + (type ? 'type="' + type + '" ' : '') + 'value="' + esc(v == null ? '' : v) + '">'; };
     var ta = function (id, lbl, v) { return '<label for="' + id + '">' + lbl + '</label><textarea id="' + id + '">' + esc(v || '') + '</textarea>'; };
-    var tplOpt = function (v) { return ['harga', 'cicilan', 'spek', 'flash', 'trust'].map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join(''); };
-    var katOpt = function (v) { return ['laptop', 'hp', 'tablet', 'tv', 'monitor'].map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join(''); };
+    var niche = t.niche || (slug && nicheFromSlug(slug)) || 'elektronik', NI = NN.get(niche);
+    var TP = window.ADS_TPL;
+    var tplOpt = function (v) { return TP.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + x[1] + '</option>'; }).join(''); };
+    var katOpt = function (v, n) { return (n || NI).kat.map(function (k) { return '<option value="' + k.id + '"' + (k.id === v ? ' selected' : '') + '>' + (k.e ? k.e + ' ' : '') + esc(k.l) + '</option>'; }).join(''); };
     var h = inp('p-slug', 'Slug (huruf kecil & tanda -)', slug || '', '') +
       '<label for="p-status">Status</label><select id="p-status">' + ['Draft', 'Aktif', 'Arsip'].map(function (s) { return '<option' + (s === (status || 'Draft') ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
       '<fieldset><legend>Pembuka</legend>' + inp('p-sapaan', 'Sapaan', d.sapaan || 'Kak') + inp('p-tgl', 'Tanggal', d.tanggal || new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })) + ta('p-pembuka', 'Kalimat pembuka', d.pembuka) + '</fieldset>' +
-      '<fieldset><legend>Toko</legend>' + inp('t-nama', 'Nama toko', t.nama) + inp('t-tagline', 'Tagline', t.tagline) + inp('t-alamat', 'Alamat singkat', t.alamat) +
+      '<fieldset><legend>Toko</legend><label for="t-niche">Niche (jenis usaha)</label>' + nicheSelect('t-niche', niche) + inp('t-nama', 'Nama toko', t.nama) + inp('t-tagline', 'Tagline', t.tagline) + inp('t-alamat', 'Alamat singkat', t.alamat) +
       '<div class="grid2"><div>' + inp('t-wa', 'WA toko', t.wa, 'tel') + '</div><div>' + inp('t-ig', 'Instagram', t.ig) + '</div></div>' +
       '<div class="grid2"><div>' + inp('t-w1', 'Warna utama', t.warna1 || '#0f3d91', 'color') + '</div><div>' + inp('t-w2', 'Warna aksen', t.warna2 || '#ffc83d', 'color') + '</div></div>' +
       '<div class="grid2"><div>' + inp('t-rating', 'Rating Google', t.rating) + '</div><div>' + inp('t-ulasan', 'Jumlah ulasan', t.ulasan) + '</div></div>' +
       ta('t-usp', 'Keunggulan toko (1 per baris)', (t.usp || []).join('\n')) + '</fieldset>';
     for (var i = 0; i < 3; i++) {
       var p = pr[i] || {};
-      h += '<fieldset><legend>Konsep ' + (i + 1) + '</legend><div class="grid2"><div><label for="k' + i + '-tpl">Template</label><select id="k' + i + '-tpl">' + tplOpt(p.tpl || ['harga', 'trust', 'cicilan'][i]) + '</select></div><div><label for="k' + i + '-kat">Kategori</label><select id="k' + i + '-kat">' + katOpt(p.kategori) + '</select></div></div>' +
-        inp('k' + i + '-nama', 'Nama produk', p.nama) + ta('k' + i + '-spek', 'Spek (1 per baris)', (p.spek || []).join('\n')) +
+      h += '<fieldset><legend>Konsep ' + (i + 1) + '</legend><div class="grid2"><div><label for="k' + i + '-tpl">Template</label><select id="k' + i + '-tpl">' + tplOpt(p.tpl || [NI.tpl[0], 'trust', NI.tpl[1] === 'trust' ? NI.tpl[2] : NI.tpl[1]][i]) + '</select></div><div><label for="k' + i + '-kat">Kategori</label><select id="k' + i + '-kat">' + katOpt(p.kategori) + '</select></div></div>' +
+        inp('k' + i + '-nama', 'Nama produk', p.nama) + ta('k' + i + '-spek', 'Detail (1 per baris; untuk Menu/Daftar Harga: Nama - 25000)', (p.spek || []).join('\n')) +
         '<div class="grid2"><div>' + inp('k' + i + '-harga', 'Harga normal', p.harga, 'number') + '</div><div>' + inp('k' + i + '-promo', 'Harga promo', p.hargaPromo, 'number') + '</div></div>' +
         '<div class="grid2"><div>' + inp('k' + i + '-badge', 'Label', p.badge) + '</div><div>' + inp('k' + i + '-bonus', 'Bonus', p.bonus) + '</div></div></fieldset>';
     }
@@ -304,12 +377,16 @@
     h += '<fieldset><legend>Paket</legend><label for="p-paket">Paket yang disarankan</label><select id="p-paket">' + (C.paket || []).map(function (k) { return '<option value="' + k.id + '"' + (k.id === (d.paketSaran || 'starter') ? ' selected' : '') + '>' + esc(k.nama) + '</option>'; }).join('') + '</select>' + ta('p-alasan', 'Alasan', d.alasanPaket) + '</fieldset>' +
       '<div class="row" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn" id="p-prev">Pratinjau</button><button class="btn pri" id="p-save">Simpan</button></div>';
     openSheet(slug ? 'Ubah pitch' : 'Pitch baru', h);
+    $('#t-niche').onchange = function () {
+      var n = NN.get(this.value || 'elektronik');
+      for (var i = 0; i < 3; i++) { var s = $('#k' + i + '-kat'), cur = s.value; s.innerHTML = katOpt(cur, n); }
+    };
 
     function collect() {
       var v = function (id) { var e = $('#' + id); return e ? e.value.trim() : ''; };
       var lines = function (id) { return v(id).split('\n').map(function (s) { return s.trim(); }).filter(Boolean); };
       var out = { tanggal: v('p-tgl'), sapaan: v('p-sapaan'), pembuka: v('p-pembuka'),
-        toko: { nama: v('t-nama'), tagline: v('t-tagline'), kota: 'Malang', alamat: v('t-alamat'), wa: v('t-wa'), ig: v('t-ig'), warna1: v('t-w1'), warna2: v('t-w2'), rating: v('t-rating'), ulasan: v('t-ulasan'), usp: lines('t-usp') },
+        toko: { niche: v('t-niche'), nama: v('t-nama'), tagline: v('t-tagline'), kota: 'Malang', alamat: v('t-alamat'), wa: v('t-wa'), ig: v('t-ig'), warna1: v('t-w1'), warna2: v('t-w2'), rating: v('t-rating'), ulasan: v('t-ulasan'), usp: lines('t-usp') },
         produk: [], audit: [], paketSaran: v('p-paket'), alasanPaket: v('p-alasan') };
       for (var i = 0; i < 3; i++) {
         var p = { tpl: v('k' + i + '-tpl'), kategori: v('k' + i + '-kat'), nama: v('k' + i + '-nama'), spek: lines('k' + i + '-spek'), harga: Number(v('k' + i + '-harga')) || '', hargaPromo: Number(v('k' + i + '-promo')) || '', badge: v('k' + i + '-badge'), bonus: v('k' + i + '-bonus') };
@@ -366,6 +443,9 @@
   function closeSheet() { $('#sheet').hidden = true; document.body.style.overflow = ''; if (lastFocus) try { lastFocus.focus(); } catch (e) {} }
   $('#sheet').addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) closeSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+
+  function nicheFromSlug(s) { var l = (D.leads || []).filter(function (x) { return x['Slug Pitch'] === s; })[0]; return l ? nicheOf(l) : ''; }
+  window.ADS_TPL = [['harga', 'Harga Kilat'], ['cicilan', 'Cicilan Ringan'], ['spek', 'Detail Lengkap'], ['flash', 'Flash Sale'], ['trust', 'Kenapa Kami'], ['menu', 'Menu / Daftar Harga']];
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('../sw.js').catch(function () {});
   load();

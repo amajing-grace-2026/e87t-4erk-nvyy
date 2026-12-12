@@ -24,7 +24,8 @@ approval pesan, kirim WA, follow-up, ubah status lead, tambah lead, buat/ubah pi
 | Tab | Yang bisa dilakukan |
 |---|---|
 | **Hari ini** | Approve pesan pembuka (tombol hijau membuka WhatsApp dengan pesan terisi, Anda tinggal tekan Kirim), ubah atau tolak pesan, kirim follow-up yang jatuh tempo (+3/+7/+14 hari), lihat toko yang membalas |
-| **Leads** | Cari & filter, ubah status, tambah lead baru, tandai "Relasi kerja" (otomatis Tahan), pindahkan ke **Jangan Dihubungi** |
+| **Leads** | Cari & filter (status + niche), ubah status, tambah lead baru, tandai "Relasi kerja" (otomatis Tahan), pindahkan ke **Jangan Dihubungi** |
+| **Cari** | Pilih **jenis usaha (niche)** & area: lihat skor potensi closing & musim ramai, buka pencarian Google Maps, tambah lead dengan niche, lihat contoh desain per niche, atau **Minta riset** (masuk tab Riset di Sheet, dikerjakan Claude) |
 | **Pitch** | Buat/ubah halaman pitch (warna, produk, harga, catatan audit, paket), pratinjau, salin link. Pitch otomatis **Aktif** saat pesannya Anda setujui |
 | **Alat** | Pabrik Konten (desain + caption, unduh PNG ke galeri), landing page, buka Google Sheet, pengaturan |
 
@@ -34,3 +35,7 @@ Tanpa URL API/PIN, dasbor berjalan dalam **mode demo** (data contoh, tidak tersi
 Pekerjaan berat seperti riset lead baru dan audit toko tetap dikerjakan Claude di laptop. Dari HP Anda bisa:
 - Membuka sesi ini lewat aplikasi Claude di HP (Remote Control), lalu mengetik perintah seperti biasa.
 - Hasil kerja Claude (lead, pitch, pesan) otomatis masuk ke Sheet dan muncul di dasbor untuk Anda approve.
+- Permintaan dari tombol **Minta riset** tersimpan di tab **Riset**. Saat sesi Claude berikutnya, cukup ketik "kerjakan riset yang menunggu": Claude mencari & memverifikasi toko di Google Maps, menambahkannya ke Leads (status Baru, kolom Niche terisi), lalu menandai permintaannya Selesai.
+
+## E. Niche yang tersedia
+19 jenis usaha di 3 kelompok (Toko, Kuliner, Jasa), diatur di `assets/niche.js`: istilah di desain, ilustrasi, keunggulan bawaan, hashtag, kalimat penutup caption, template yang cocok, skor potensi (1–5) dan bulan ramai. Skor adalah perkiraan awal; ubah angkanya setelah ada data closing nyata. Template baru **Menu / Daftar Harga** cocok untuk kuliner, toko bangunan, kos, laundry: tulis detail per baris `Nama item - 25000`.

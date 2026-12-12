@@ -52,6 +52,7 @@
 <div id="app"><p class="err">Memuat…</p></div>
 
 <script src="../assets/config.js"></script>
+<script src="../assets/niche.js"></script>
 <script src="../assets/engine.js"></script>
 <script>
 (function () {
@@ -96,10 +97,10 @@
     app.innerHTML =
       '<header class="hero"><div class="c">' +
         '<h1>Halo ' + esc(d.sapaan || 'Kak') + ', kami sudah buatkan <em>' + d.produk.length + ' konsep konten</em> untuk ' + nm + '.</h1>' +
-        '<p>' + esc(d.pembuka || ('Kami melihat akun dan profil ' + t.nama + ', lalu membuat contoh promo dengan warna dan kontak toko Anda. Contoh ini gratis dan boleh langsung dipakai.')) + '</p>' +
+        '<p>' + esc(d.pembuka || ('Kami melihat akun dan profil ' + t.nama + ', lalu membuat contoh promo dengan warna dan kontak usaha Anda. Contoh ini gratis dan boleh langsung dipakai.')) + '</p>' +
       '</div></header>' +
-      '<section><div class="c"><h2>Konsep untuk ' + nm + '</h2><p class="sub">Semua memakai nama, warna, nomor WA, dan alamat toko Anda. Boleh diunduh dan langsung diposting.</p><div class="grid" id="grid"></div>' +
-        '<p class="sub" style="font-size:13px;margin-top:16px">' + esc(d.catatanProduk || 'Produk, spek, dan harga di atas hanya contoh untuk menunjukkan gaya desain. Versi asli akan memakai produk, harga, dan foto dari toko Anda.') + '</p></div></section>' +
+      '<section><div class="c"><h2>Konsep untuk ' + nm + '</h2><p class="sub">Semua memakai nama, warna, nomor WA, dan alamat usaha Anda. Boleh diunduh dan langsung diposting.</p><div class="grid" id="grid"></div>' +
+        '<p class="sub" style="font-size:13px;margin-top:16px">' + esc(d.catatanProduk || 'Produk, detail, dan harga di atas hanya contoh untuk menunjukkan gaya desain. Versi asli akan memakai produk, harga, dan foto dari usaha Anda.') + '</p></div></section>' +
       (d.audit && d.audit.length ? '<section style="padding-top:0"><div class="c"><h2>Yang kami lihat</h2><p class="sub">Catatan singkat dari profil publik ' + nm + '. Ini peluang, bukan kritik.</p><div class="audit">' +
         d.audit.map(function (a, i) { return '<div class="a"><div class="n">' + (i + 1) + '</div><div><h3>' + esc(a.judul) + '</h3><p>' + esc(a.temuan) + '<br><b>Saran:</b> ' + esc(a.saran) + '</p></div></div>'; }).join('') +
         '</div></div></section>' : '') +

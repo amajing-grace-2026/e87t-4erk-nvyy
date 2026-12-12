@@ -39,6 +39,9 @@
   .btns { display: flex; gap: 8px; }
   .btns button { flex: 1; font: 700 13px var(--f-body); padding: 9px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
   .btns button.pri { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .card.off { display: none; }
+  .card .rec { font: 700 11px var(--f-body); color: #0b6b3a; background: #dff7e9; padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
+  code { font-size: 11px; background: #f1f2f6; padding: 1px 4px; border-radius: 4px; }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font: 600 14px var(--f-body); opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.on { opacity: 1; }
   @media (max-width: 860px) {
@@ -69,6 +72,8 @@
   <aside>
     <h2>Toko</h2>
     <select class="f" id="profil" aria-label="Profil toko tersimpan"><option value="">Profil tersimpan…</option></select>
+    <label for="t-niche">Jenis usaha (niche)</label><select class="f" id="t-niche" data-t="niche"></select>
+    <div class="hint" id="niche-info"></div>
     <label for="t-nama">Nama toko</label><input id="t-nama" data-t="nama">
     <label for="t-tagline">Tagline</label><input id="t-tagline" data-t="tagline" placeholder="Laptop & aksesoris · Malang">
     <div class="row">
@@ -90,11 +95,12 @@
     <h2>Produk</h2>
     <div class="row">
       <div><label for="p-kat">Kategori</label>
-        <select class="f" id="p-kat" data-p="kategori"><option value="laptop">Laptop</option><option value="hp">HP</option><option value="tablet">Tablet</option><option value="tv">TV</option><option value="monitor">Monitor</option></select></div>
+        <select class="f" id="p-kat" data-p="kategori"></select></div>
       <div><label for="p-badge">Label</label><input id="p-badge" data-p="badge" placeholder="PROMO"></div>
     </div>
-    <label for="p-nama">Nama produk</label><input id="p-nama" data-p="nama">
-    <label for="p-spek">Spek (1 per baris, maks 6)</label><textarea id="p-spek" data-p="spek" data-list="1"></textarea>
+    <label for="p-nama">Nama produk / judul</label><input id="p-nama" data-p="nama">
+    <label for="p-spek" id="l-spek">Detail (1 per baris, maks 6)</label><textarea id="p-spek" data-p="spek" data-list="1"></textarea>
+    <div class="hint">Untuk template <b>Menu / Daftar Harga</b>, tulis per baris: <code>Nama item - 25000</code> atau <code>Kamar AC - 1,3jt/bln</code>.</div>
     <div class="row">
       <div><label for="p-harga">Harga normal</label><input id="p-harga" data-p="harga" inputmode="numeric"></div>
       <div><label for="p-promo">Harga promo</label><input id="p-promo" data-p="hargaPromo" inputmode="numeric"></div>
@@ -113,7 +119,7 @@
     <label for="p-cocok">Cocok untuk</label><input id="p-cocok" data-p="cocok" placeholder="kuliah, kerja kantor">
     <label for="p-foto">Foto produk (opsional, PNG latar transparan paling bagus)</label>
     <input type="file" id="p-foto" accept="image/*">
-    <div class="hint">Tanpa foto, dipakai ilustrasi perangkat sesuai kategori. Foto tidak diunggah ke mana pun, hanya diproses di browser ini.</div>
+    <div class="hint">Tanpa foto, dipakai ilustrasi sesuai kategori. Untuk kuliner, kos, dan mebel, foto asli jauh lebih menjual. Foto tidak diunggah ke mana pun, hanya diproses di browser ini.</div>
     <button id="hapus-foto" style="margin-top:8px;font:600 13px var(--f-body);padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;width:auto">Hapus foto</button>
   </aside>
 
@@ -123,11 +129,12 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="../assets/niche.js"></script>
 <script src="../assets/engine.js"></script>
 <script src="../assets/contoh.js"></script>
 <script>
 (function () {
-  var E = window.AdsEngine, foto = null, timer = null;
+  var E = window.AdsEngine, NN = window.ADS_NICHE, foto = null, timer = null;
   var $ = function (s) { return document.querySelector(s); };
   var LS = 'amajingAds.profil';
 
@@ -153,16 +160,50 @@
   var grid = $('#grid');
   E.TEMPLATES.forEach(function (tp) {
     var c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = '<div class="hd"><b>' + tp.nama + '</b><small>' + tp.ket + '</small></div>' +
+    c.className = 'card'; c.setAttribute('data-card', tp.id);
+    c.innerHTML = '<div class="hd"><b>' + tp.nama + '<span class="rec" hidden>cocok</span></b><small>' + tp.ket + '</small></div>' +
       '<canvas data-tpl="' + tp.id + '"></canvas>' +
       '<textarea data-cap="' + tp.id + '" aria-label="Caption ' + tp.nama + '"></textarea>' +
       '<div class="btns"><button data-copy="' + tp.id + '">Salin caption</button><button class="pri" data-dl="' + tp.id + '">Unduh PNG</button></div>';
     grid.appendChild(c);
   });
 
+  /* niche: pilihan jenis usaha */
+  var nsel = $('#t-niche'), grups = {};
+  NN.urut().forEach(function (n) { (grups[n.grup] = grups[n.grup] || []).push(n); });
+  ['Toko', 'Kuliner', 'Jasa'].forEach(function (g) {
+    var og = document.createElement('optgroup'); og.label = g;
+    (grups[g] || []).forEach(function (n) { var o = document.createElement('option'); o.value = n.id; o.textContent = n.nama + '  ' + '★'.repeat(n.skor); og.appendChild(o); });
+    nsel.appendChild(og);
+  });
+  function aktif() { return E.templatesFor({ niche: nsel.value }).map(function (x) { return x.id; }); }
+  function applyNiche() {
+    var n = NN.get(nsel.value), ks = $('#p-kat'), cur = ks.value;
+    ks.innerHTML = n.kat.map(function (k) { return '<option value="' + k.id + '">' + (k.e ? k.e + ' ' : '') + k.l + '</option>'; }).join('');
+    if (n.kat.some(function (k) { return k.id === cur; })) ks.value = cur;
+    $('#l-spek').textContent = n.detail.charAt(0) + n.detail.slice(1).toLowerCase() + ' (1 per baris, maks 6)';
+    $('#t-tagline').placeholder = NN.sub(n.tagline) + ' · Malang';
+    $('#niche-info').innerHTML = 'Potensi closing ' + '★'.repeat(n.skor) + '☆'.repeat(5 - n.skor) + ' · ramai: ' + NN.musimTeks(n) + (NN.sedangMusim(n) ? ' · <b style="color:#0b6b3a">sedang musim</b>' : '') + '<br>' + n.alasan;
+    var on = aktif();
+    document.querySelectorAll('[data-card]').forEach(function (c) {
+      var i = on.indexOf(c.dataset.card);
+      c.classList.toggle('off', i < 0); c.style.order = i < 0 ? 99 : i;
+      c.querySelector('.rec').hidden = i < 0 || i > 2;
+    });
+  }
+  function contohNiche(id) { return (window.ADS_CONTOH || []).filter(function (c) { return c.niche === id; })[0]; }
+  function isContoh(nama) { return !nama || (window.ADS_CONTOH || []).some(function (c) { return c.toko.nama === nama; }); }
+  nsel.addEventListener('change', function () {
+    var c = contohNiche(nsel.value), t = read('t');
+    if (c && isContoh(t.nama)) {
+      fill('t', c.toko); applyNiche(); fill('p', c.produk[0]); foto = null; $('#p-foto').value = '';
+    } else applyNiche();
+  });
+
   function draw() {
-    var t = read('t'), p = read('p'), fmt = $('#format').value;
+    var t = read('t'), p = read('p'), fmt = $('#format').value, on = aktif();
     E.TEMPLATES.forEach(function (tp) {
+      if (on.indexOf(tp.id) < 0) return;
       E.render(document.querySelector('canvas[data-tpl="' + tp.id + '"]'), tp.id, fmt, t, p, foto);
       document.querySelector('[data-cap="' + tp.id + '"]').value = E.caption(tp.id, t, p);
     });
@@ -194,8 +235,8 @@
     }
   });
   $('#semua').onclick = function () {
-    var ids = E.TEMPLATES.map(function (t) { return t.id; });
-    (function next(i) { if (i < ids.length) download(ids[i]).then(function () { next(i + 1); }); else toast('5 PNG diunduh'); })(0);
+    var ids = aktif();
+    (function next(i) { if (i < ids.length) download(ids[i]).then(function () { next(i + 1); }); else toast(ids.length + ' PNG diunduh'); })(0);
   };
 
   $('#p-foto').onchange = function () {
@@ -209,13 +250,13 @@
   (window.ADS_CONTOH || []).forEach(function (c, i) {
     c.produk.forEach(function (p, j) {
       if (!p.nama) return;
-      var o = document.createElement('option'); o.value = i + ':' + j; o.textContent = c.toko.nama + ' · ' + p.nama; sel.appendChild(o);
+      var o = document.createElement('option'); o.value = i + ':' + j; o.textContent = NN.get(c.niche).nama + ' · ' + c.toko.nama + ' · ' + p.nama; sel.appendChild(o);
     });
   });
   sel.onchange = function () {
     if (!sel.value) return;
     var ij = sel.value.split(':'), c = window.ADS_CONTOH[+ij[0]];
-    fill('t', c.toko); fill('p', c.produk[+ij[1]]); foto = null; $('#p-foto').value = ''; sel.value = ''; draw();
+    fill('t', c.toko); applyNiche(); fill('p', c.produk[+ij[1]]); foto = null; $('#p-foto').value = ''; sel.value = ''; draw();
   };
 
   /* profil toko tersimpan (hanya di browser ini) */
@@ -230,14 +271,17 @@
     var ps = profiles(); ps[t.nama] = t;
     try { localStorage.setItem(LS, JSON.stringify(ps)); listProfiles(); toast('Profil "' + t.nama + '" disimpan'); } catch (e) { toast('Browser menolak penyimpanan'); }
   };
-  $('#profil').onchange = function () { var ps = profiles(), v = this.value; if (v && ps[v]) { fill('t', ps[v]); draw(); } };
+  $('#profil').onchange = function () { var ps = profiles(), v = this.value; if (v && ps[v]) { fill('t', ps[v]); if (!ps[v].niche) nsel.value = 'elektronik'; applyNiche(); draw(); } };
   listProfiles();
 
   /* awal: isi contoh pertama */
   var c0 = window.ADS_CONTOH[0];
-  fill('t', c0.toko); fill('p', c0.produk[0]);
+  var qn = (location.search.match(/[?&]niche=([\w-]+)/) || [])[1], cq = qn && contohNiche(qn);
+  if (cq) c0 = cq;
+  fill('t', c0.toko); applyNiche(); fill('p', c0.produk[0]);
+  if (qn && !cq && NN.list.some(function (n) { return n.id === qn; })) { nsel.value = qn; applyNiche(); }
   E.loadFonts('../assets/').then(draw);
-  window.PABRIK = { draw: draw, read: read };
+  window.PABRIK = { draw: draw, read: read, applyNiche: applyNiche };
 })();
 </script>
 </body>
