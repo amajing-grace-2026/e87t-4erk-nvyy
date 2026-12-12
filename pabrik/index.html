@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pabrik Konten · Amajing Ads</title>
+<link rel="stylesheet" href="../assets/brand.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0E1222">
+<style>
+  body { background: var(--paper); }
+  .top { position: sticky; top: 0; z-index: 5; background: var(--ink); color: #fff; padding: 12px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .top h1 { font: 800 18px var(--f-head); margin: 0 12px 0 0; }
+  .top h1 span { color: var(--volt); }
+  .top select, .top button { font: 600 14px var(--f-body); border-radius: 10px; padding: 8px 12px; border: 0; }
+  .top button { background: var(--volt); color: var(--ink); cursor: pointer; }
+  .top button.ghost { background: rgba(255,255,255,.12); color: #fff; }
+  .top .sp { flex: 1; }
+  .wrap { display: grid; grid-template-columns: 380px 1fr; gap: 0; min-height: calc(100vh - 60px); }
+  aside { background: #fff; border-right: 1px solid var(--line); padding: 18px 20px 60px; overflow: auto; max-height: calc(100vh - 60px); position: sticky; top: 60px; }
+  aside h2 { font: 800 13px var(--f-head); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 22px 0 10px; }
+  aside h2:first-child { margin-top: 0; }
+  label { display: block; font: 600 12px var(--f-body); color: var(--mute); margin: 10px 0 4px; }
+  input, textarea, select.f { width: 100%; box-sizing: border-box; font: 500 14px var(--f-body); padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  textarea { resize: vertical; min-height: 70px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  input[type=color] { padding: 2px; height: 38px; }
+  .hint { font: 500 12px var(--f-body); color: var(--mute); margin-top: 4px; }
+  main { padding: 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .card canvas { width: 100%; height: auto; border-radius: 10px; display: block; background: #ddd; }
+  .card .hd { display: flex; justify-content: space-between; align-items: baseline; }
+  .card .hd b { font: 800 15px var(--f-head); }
+  .card .hd small { color: var(--mute); font-size: 12px; }
+  .card textarea { font-size: 12px; min-height: 120px; }
+  .btns { display: flex; gap: 8px; }
+  .btns button { flex: 1; font: 700 13px var(--f-body); padding: 9px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .btns button.pri { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font: 600 14px var(--f-body); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: 1fr; }
+    aside { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="../dasbor/index.html" style="color:#fff;text-decoration:none;font:700 14px var(--f-body);padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.12)" aria-label="Kembali ke dasbor">← Dasbor</a>
+  <h1>Amajing <span>Ads</span> · Pabrik Konten</h1>
+  <select id="format" aria-label="Format">
+    <option value="feed">Feed 4:5 (1080×1350)</option>
+    <option value="square">Feed 1:1 (1080×1080)</option>
+    <option value="story">Story / Reels 9:16</option>
+  </select>
+  <select id="contoh" aria-label="Muat contoh">
+    <option value="">Muat contoh…</option>
+  </select>
+  <span class="sp"></span>
+  <button class="ghost" id="simpan">Simpan profil toko</button>
+  <button id="semua">Unduh semua PNG</button>
+</div>
+
+<div class="wrap">
+  <aside>
+    <h2>Toko</h2>
+    <select class="f" id="profil" aria-label="Profil toko tersimpan"><option value="">Profil tersimpan…</option></select>
+    <label for="t-nama">Nama toko</label><input id="t-nama" data-t="nama">
+    <label for="t-tagline">Tagline</label><input id="t-tagline" data-t="tagline" placeholder="Laptop & aksesoris · Malang">
+    <div class="row">
+      <div><label for="t-wa">WhatsApp</label><input id="t-wa" data-t="wa" inputmode="tel" placeholder="08xx"></div>
+      <div><label for="t-ig">Instagram</label><input id="t-ig" data-t="ig" placeholder="namatoko"></div>
+    </div>
+    <label for="t-alamat">Alamat singkat</label><input id="t-alamat" data-t="alamat">
+    <div class="row3">
+      <div><label for="t-w1">Warna utama</label><input type="color" id="t-w1" data-t="warna1" value="#0f3d91"></div>
+      <div><label for="t-w2">Warna aksen</label><input type="color" id="t-w2" data-t="warna2" value="#ffc83d"></div>
+      <div><label for="t-kota">Kota</label><input id="t-kota" data-t="kota" value="Malang"></div>
+    </div>
+    <div class="row">
+      <div><label for="t-rating">Rating Google</label><input id="t-rating" data-t="rating" placeholder="4.8"></div>
+      <div><label for="t-ulasan">Jumlah ulasan</label><input id="t-ulasan" data-t="ulasan" placeholder="320"></div>
+    </div>
+    <label for="t-usp">Keunggulan toko (1 per baris)</label><textarea id="t-usp" data-t="usp" data-list="1"></textarea>
+
+    <h2>Produk</h2>
+    <div class="row">
+      <div><label for="p-kat">Kategori</label>
+        <select class="f" id="p-kat" data-p="kategori"><option value="laptop">Laptop</option><option value="hp">HP</option><option value="tablet">Tablet</option><option value="tv">TV</option><option value="monitor">Monitor</option></select></div>
+      <div><label for="p-badge">Label</label><input id="p-badge" data-p="badge" placeholder="PROMO"></div>
+    </div>
+    <label for="p-nama">Nama produk</label><input id="p-nama" data-p="nama">
+    <label for="p-spek">Spek (1 per baris, maks 6)</label><textarea id="p-spek" data-p="spek" data-list="1"></textarea>
+    <div class="row">
+      <div><label for="p-harga">Harga normal</label><input id="p-harga" data-p="harga" inputmode="numeric"></div>
+      <div><label for="p-promo">Harga promo</label><input id="p-promo" data-p="hargaPromo" inputmode="numeric"></div>
+    </div>
+    <label for="p-bonus">Bonus</label><input id="p-bonus" data-p="bonus">
+    <label for="p-headline">Headline khusus (opsional)</label><input id="p-headline" data-p="headline">
+    <div class="row3">
+      <div><label for="p-tenor">Tenor (x)</label><input id="p-tenor" data-p="tenor" inputmode="numeric" placeholder="12"></div>
+      <div><label for="p-cicilan">Cicilan/bln</label><input id="p-cicilan" data-p="cicilan" inputmode="numeric" placeholder="otomatis"></div>
+      <div><label for="p-syarat">Syarat</label><input id="p-syarat" data-p="syarat" placeholder="Cukup KTP"></div>
+    </div>
+    <div class="row3">
+      <div><label for="p-stok">Sisa stok</label><input id="p-stok" data-p="stok" inputmode="numeric"></div>
+      <div style="grid-column: span 2"><label for="p-sampai">Promo sampai</label><input id="p-sampai" data-p="sampai" placeholder="Minggu, 20 Des"></div>
+    </div>
+    <label for="p-cocok">Cocok untuk</label><input id="p-cocok" data-p="cocok" placeholder="kuliah, kerja kantor">
+    <label for="p-foto">Foto produk (opsional, PNG latar transparan paling bagus)</label>
+    <input type="file" id="p-foto" accept="image/*">
+    <div class="hint">Tanpa foto, dipakai ilustrasi perangkat sesuai kategori. Foto tidak diunggah ke mana pun, hanya diproses di browser ini.</div>
+    <button id="hapus-foto" style="margin-top:8px;font:600 13px var(--f-body);padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;width:auto">Hapus foto</button>
+  </aside>
+
+  <main>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="../assets/engine.js"></script>
+<script src="../assets/contoh.js"></script>
+<script>
+(function () {
+  var E = window.AdsEngine, foto = null, timer = null;
+  var $ = function (s) { return document.querySelector(s); };
+  var LS = 'amajingAds.profil';
+
+  function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 1800); }
+  function read(attr) {
+    var o = {};
+    document.querySelectorAll('[data-' + attr + ']').forEach(function (el) {
+      var k = el.getAttribute('data-' + attr), v = el.value;
+      o[k] = el.hasAttribute('data-list') ? v.split('\n').map(function (s) { return s.trim(); }).filter(Boolean) : v.trim();
+    });
+    return o;
+  }
+  function fill(attr, obj) {
+    document.querySelectorAll('[data-' + attr + ']').forEach(function (el) {
+      var v = obj[el.getAttribute('data-' + attr)];
+      if (v == null) v = el.type === 'color' ? el.value : (el.tagName === 'SELECT' ? el.options[0].value : '');
+      el.value = Array.isArray(v) ? v.join('\n') : v;
+    });
+  }
+  function slug(s) { return String(s || 'konten').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40); }
+
+  /* kartu per template */
+  var grid = $('#grid');
+  E.TEMPLATES.forEach(function (tp) {
+    var c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = '<div class="hd"><b>' + tp.nama + '</b><small>' + tp.ket + '</small></div>' +
+      '<canvas data-tpl="' + tp.id + '"></canvas>' +
+      '<textarea data-cap="' + tp.id + '" aria-label="Caption ' + tp.nama + '"></textarea>' +
+      '<div class="btns"><button data-copy="' + tp.id + '">Salin caption</button><button class="pri" data-dl="' + tp.id + '">Unduh PNG</button></div>';
+    grid.appendChild(c);
+  });
+
+  function draw() {
+    var t = read('t'), p = read('p'), fmt = $('#format').value;
+    E.TEMPLATES.forEach(function (tp) {
+      E.render(document.querySelector('canvas[data-tpl="' + tp.id + '"]'), tp.id, fmt, t, p, foto);
+      document.querySelector('[data-cap="' + tp.id + '"]').value = E.caption(tp.id, t, p);
+    });
+  }
+  function later() { clearTimeout(timer); timer = setTimeout(draw, 120); }
+
+  function download(id) {
+    var cv = document.querySelector('canvas[data-tpl="' + id + '"]');
+    var t = read('t'), p = read('p');
+    return new Promise(function (res) {
+      cv.toBlob(function (b) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = slug(t.nama) + '_' + slug(p.nama) + '_' + id + '_' + $('#format').value + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); res(); }, 400);
+      }, 'image/png');
+    });
+  }
+
+  document.addEventListener('input', function (e) { if (e.target.matches('[data-t],[data-p],#format')) later(); });
+  document.addEventListener('change', function (e) { if (e.target.matches('[data-t],[data-p],#format')) later(); });
+  grid.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.dl) download(b.dataset.dl);
+    if (b.dataset.copy) {
+      var ta = document.querySelector('[data-cap="' + b.dataset.copy + '"]');
+      (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { toast('Caption disalin'); }, function () { ta.select(); document.execCommand('copy'); toast('Caption disalin'); });
+    }
+  });
+  $('#semua').onclick = function () {
+    var ids = E.TEMPLATES.map(function (t) { return t.id; });
+    (function next(i) { if (i < ids.length) download(ids[i]).then(function () { next(i + 1); }); else toast('5 PNG diunduh'); })(0);
+  };
+
+  $('#p-foto').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var img = new Image(); img.onload = function () { foto = img; draw(); }; img.src = URL.createObjectURL(f);
+  };
+  $('#hapus-foto').onclick = function () { foto = null; $('#p-foto').value = ''; draw(); };
+
+  /* contoh */
+  var sel = $('#contoh');
+  (window.ADS_CONTOH || []).forEach(function (c, i) {
+    c.produk.forEach(function (p, j) {
+      if (!p.nama) return;
+      var o = document.createElement('option'); o.value = i + ':' + j; o.textContent = c.toko.nama + ' · ' + p.nama; sel.appendChild(o);
+    });
+  });
+  sel.onchange = function () {
+    if (!sel.value) return;
+    var ij = sel.value.split(':'), c = window.ADS_CONTOH[+ij[0]];
+    fill('t', c.toko); fill('p', c.produk[+ij[1]]); foto = null; $('#p-foto').value = ''; sel.value = ''; draw();
+  };
+
+  /* profil toko tersimpan (hanya di browser ini) */
+  function profiles() { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } }
+  function listProfiles() {
+    var ps = profiles(), s = $('#profil');
+    s.innerHTML = '<option value="">Profil tersimpan…</option>';
+    Object.keys(ps).sort().forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = k; s.appendChild(o); });
+  }
+  $('#simpan').onclick = function () {
+    var t = read('t'); if (!t.nama) { toast('Isi nama toko dulu'); return; }
+    var ps = profiles(); ps[t.nama] = t;
+    try { localStorage.setItem(LS, JSON.stringify(ps)); listProfiles(); toast('Profil "' + t.nama + '" disimpan'); } catch (e) { toast('Browser menolak penyimpanan'); }
+  };
+  $('#profil').onchange = function () { var ps = profiles(), v = this.value; if (v && ps[v]) { fill('t', ps[v]); draw(); } };
+  listProfiles();
+
+  /* awal: isi contoh pertama */
+  var c0 = window.ADS_CONTOH[0];
+  fill('t', c0.toko); fill('p', c0.produk[0]);
+  E.loadFonts('../assets/').then(draw);
+  window.PABRIK = { draw: draw, read: read };
+})();
+</script>
+</body>
+</html>

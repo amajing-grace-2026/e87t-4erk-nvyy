@@ -1,0 +1,17 @@
+@font-face { font-family: "AdsSora"; src: url("fonts/Sora.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "AdsJakarta"; src: url("fonts/Jakarta.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+:root {
+  --ink: #0E1222;
+  --ink-2: #1A1F35;
+  --paper: #F6F4EE;
+  --volt: #FFD23F;
+  --blue: #3B5BFF;
+  --tag: #FF4D3D;
+  --mute: #6B7089;
+  --line: #E3E1D9;
+  --f-head: "AdsSora", system-ui, sans-serif;
+  --f-body: "AdsJakarta", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--f-body); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }

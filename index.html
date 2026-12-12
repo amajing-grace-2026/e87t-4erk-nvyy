@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Amajing Ads · Konten Promo Toko Elektronik Malang</title>
+<meta name="description" content="Desain feed, story, dan video promo untuk toko laptop, HP, dan elektronik di Malang. Siap posting dalam 24 jam, mulai Rp100 ribu.">
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  .c { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  a { color: inherit; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: 700 16px var(--f-body); padding: 14px 22px; border-radius: 14px; text-decoration: none; border: 0; cursor: pointer; }
+  .btn.volt { background: var(--volt); color: var(--ink); }
+  .btn.line { border: 1.5px solid rgba(255,255,255,.35); color: #fff; }
+  .btn.dark { background: var(--ink); color: #fff; }
+  .btn[aria-disabled="true"] { opacity: .6; cursor: default; }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .logo { font: 800 20px var(--f-head); letter-spacing: -.02em; color: #fff; text-decoration: none; }
+  .logo span { color: var(--volt); }
+  nav .links { display: flex; gap: 22px; font: 600 14px var(--f-body); }
+  nav .links a { text-decoration: none; color: rgba(255,255,255,.8); }
+  /* hero */
+  .hero { background: var(--ink); color: #fff; overflow: hidden; position: relative; }
+  .hero::before { content: ""; position: absolute; width: 720px; height: 720px; right: -200px; top: -160px; background: radial-gradient(circle, rgba(59,91,255,.45), transparent 65%); }
+  .hero .c { position: relative; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding: 40px 0 90px; }
+  .eyebrow { display: inline-block; font: 700 13px var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--volt); border: 1px solid rgba(255,210,63,.4); padding: 6px 12px; border-radius: 99px; }
+  h1 { font: 800 clamp(36px, 5.4vw, 62px)/1.02 var(--f-head); letter-spacing: -.035em; margin: 18px 0 18px; }
+  h1 em { font-style: normal; color: var(--volt); }
+  .lead { font-size: 18px; line-height: 1.6; color: rgba(255,255,255,.78); max-width: 520px; margin: 0 0 28px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .proof { margin-top: 26px; display: flex; gap: 22px; flex-wrap: wrap; font: 600 14px var(--f-body); color: rgba(255,255,255,.7); }
+  .proof b { color: #fff; font: 800 22px var(--f-head); display: block; }
+  .stack { position: relative; height: 520px; }
+  .stack canvas { position: absolute; width: 270px; border-radius: 18px; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+  .stack canvas:nth-child(1) { left: 0; top: 70px; transform: rotate(-7deg); }
+  .stack canvas:nth-child(2) { left: 50%; top: 0; transform: translateX(-50%); z-index: 2; }
+  .stack canvas:nth-child(3) { right: 0; top: 90px; transform: rotate(6deg); }
+  /* section */
+  section { padding: 84px 0; }
+  .kick { font: 800 13px var(--f-head); letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+  h2 { font: 800 clamp(28px, 3.6vw, 42px)/1.1 var(--f-head); letter-spacing: -.03em; margin: 10px 0 14px; }
+  .sub { color: var(--mute); font-size: 17px; line-height: 1.6; max-width: 640px; margin: 0 0 38px; }
+  .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .pain { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 26px; }
+  .pain .n { font: 800 14px var(--f-head); color: var(--tag); }
+  .pain h3 { font: 800 21px/1.25 var(--f-head); margin: 10px 0 8px; letter-spacing: -.02em; }
+  .pain p { margin: 0; color: var(--mute); line-height: 1.6; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+  .step { position: relative; padding: 28px 26px; border-radius: 20px; background: var(--ink); color: #fff; }
+  .step::before { counter-increment: s; content: counter(s); font: 800 56px var(--f-head); color: var(--volt); display: block; line-height: 1; margin-bottom: 14px; }
+  .step h3 { font: 800 20px var(--f-head); margin: 0 0 8px; }
+  .step p { margin: 0; color: rgba(255,255,255,.72); line-height: 1.6; }
+  /* portofolio */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .tabs button { font: 700 14px var(--f-body); padding: 10px 16px; border-radius: 99px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .porto { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .porto figure { margin: 0; }
+  .porto canvas { width: 100%; border-radius: 16px; display: block; box-shadow: 0 14px 30px rgba(14,18,34,.12); }
+  .porto figcaption { font: 600 13px var(--f-body); color: var(--mute); margin-top: 10px; }
+  .note { font-size: 13px; color: var(--mute); margin-top: 18px; }
+  /* paket */
+  .paket { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
+  .pk { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 26px 22px; display: flex; flex-direction: column; position: relative; }
+  .pk.sorot { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .pk .tag { position: absolute; top: -12px; left: 22px; background: var(--volt); color: var(--ink); font: 800 12px var(--f-head); padding: 5px 10px; border-radius: 99px; }
+  .pk h3 { font: 800 20px var(--f-head); margin: 0 0 6px; }
+  .pk .hrg { font: 800 30px var(--f-head); letter-spacing: -.02em; margin: 6px 0 2px; }
+  .pk .st { font-size: 13px; opacity: .7; margin-bottom: 18px; }
+  .pk ul { list-style: none; padding: 0; margin: 0 0 22px; flex: 1; }
+  .pk li { padding: 7px 0 7px 26px; position: relative; font-size: 15px; line-height: 1.45; }
+  .pk li::before { content: ""; position: absolute; left: 0; top: 11px; width: 14px; height: 8px; border-left: 2.5px solid var(--blue); border-bottom: 2.5px solid var(--blue); transform: rotate(-45deg); }
+  .pk.sorot li::before { border-color: var(--volt); }
+  .pk .btn { justify-content: center; }
+  /* gratis */
+  .free { background: var(--volt); border-radius: 28px; padding: 44px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; align-items: center; }
+  .free h2 { margin-top: 0; }
+  .free p { font-size: 17px; line-height: 1.6; margin: 0; }
+  .free .r { text-align: right; }
+  /* faq */
+  details { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; margin-bottom: 10px; }
+  summary { font: 700 17px var(--f-body); cursor: pointer; }
+  details p { color: var(--mute); line-height: 1.65; margin: 12px 0 0; }
+  footer { background: var(--ink); color: rgba(255,255,255,.7); padding: 34px 0; font-size: 14px; }
+  footer .c { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer a { color: #fff; }
+  .wa-float { position: fixed; right: 18px; bottom: 18px; z-index: 9; background: #25D366; color: #fff; font: 800 15px var(--f-body); padding: 14px 18px; border-radius: 99px; text-decoration: none; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  @media (max-width: 920px) {
+    .hero-grid { grid-template-columns: 1fr; padding-bottom: 60px; }
+    .stack { height: 400px; }
+    .stack canvas { width: 210px; }
+    .cards3, .steps { grid-template-columns: 1fr; }
+    .paket { grid-template-columns: 1fr 1fr; }
+    .free { grid-template-columns: 1fr; padding: 30px; }
+    .free .r { text-align: left; }
+    nav .links { display: none; }
+  }
+  @media (max-width: 600px) {
+    section { padding: 60px 0; }
+    .stack { height: 330px; }
+    .stack canvas { width: 170px; }
+    .porto { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .porto figure:nth-child(3) { display: none; }
+    .paket { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="c">
+    <nav>
+      <a class="logo" href="#">Amajing <span>Ads</span></a>
+      <div class="links"><a href="#contoh">Contoh</a><a href="#cara">Cara kerja</a><a href="#paket">Paket</a><a href="#faq">FAQ</a></div>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Khusus toko elektronik di Malang</span>
+        <h1>Konten promo yang bikin pembeli <em>chat duluan.</em></h1>
+        <p class="lead">Desain feed, story, dan video untuk toko laptop, HP, dan elektronik, dengan warna, nomor WA, dan alamat toko Anda. Siap posting dalam 24 jam, mulai Rp100 ribu.</p>
+        <div class="cta">
+          <a class="btn volt" data-wa="Halo Amajing Ads, saya mau minta 3 contoh konten gratis untuk toko saya." href="#gratis">Minta 3 contoh gratis</a>
+          <a class="btn line" href="#paket">Lihat paket</a>
+        </div>
+        <div class="proof">
+          <div><b>24 jam</b>konten jadi</div>
+          <div><b>5 gaya</b>template promo</div>
+          <div><b>0 rupiah</b>untuk contoh pertama</div>
+        </div>
+      </div>
+      <div class="stack" id="stack"></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="c">
+    <div class="kick">Masalahnya</div>
+    <h2>Pembeli scroll cepat. Konten yang biasa saja langsung dilewati.</h2>
+    <p class="sub">Kebanyakan toko elektronik sebenarnya punya harga bagus, tapi kalah di cara menampilkannya.</p>
+    <div class="cards3">
+      <div class="pain"><div class="n">01</div><h3>Cuma repost brosur brand</h3><p>Sama persis dengan puluhan toko lain. Pembeli tidak tahu kenapa harus beli di toko Anda.</p></div>
+      <div class="pain"><div class="n">02</div><h3>Posting tidak rutin</h3><p>Sibuk melayani pembeli, akun sepi berminggu-minggu. Toko terlihat tidak aktif.</p></div>
+      <div class="pain"><div class="n">03</div><h3>Harga &amp; kontak tidak jelas</h3><p>"Harga? DM aja." Pembeli malas bertanya dan pindah ke marketplace.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="contoh" style="background:#fff">
+  <div class="c">
+    <div class="kick">Contoh hasil</div>
+    <h2>Satu toko, satu gaya. Semua promo konsisten.</h2>
+    <p class="sub">Setiap toko dapat warna, nama, dan kontak sendiri. Pilih contoh toko di bawah.</p>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="porto" id="porto"></div>
+    <p class="note">Contoh di atas dibuat untuk toko fiktif. Nama toko, nomor, dan alamat bukan milik toko sungguhan.</p>
+  </div>
+</section>
+
+<section id="cara">
+  <div class="c">
+    <div class="kick">Cara kerja</div>
+    <h2>Tiga langkah, tanpa ribet.</h2>
+    <p class="sub">Anda tetap fokus melayani pembeli. Kami yang urus kontennya.</p>
+    <div class="steps">
+      <div class="step"><h3>Kirim daftar promo</h3><p>Lewat WhatsApp: nama produk, spek, harga, dan foto (kalau ada). Boleh foto brosur atau catatan tangan.</p></div>
+      <div class="step"><h3>Kami buatkan dalam 24 jam</h3><p>Desain feed, story, dan caption dengan warna dan identitas toko Anda, dibuat dengan AI lalu dicek manusia.</p></div>
+      <div class="step"><h3>Tinggal posting</h3><p>File siap upload ke Instagram, Facebook, TikTok, dan status WA. Ada yang kurang pas? Revisi gratis.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="paket" style="background:#fff">
+  <div class="c">
+    <div class="kick">Paket &amp; harga</div>
+    <h2>Harga UMKM, hasil kelas brand.</h2>
+    <p class="sub">Bulanan, tanpa kontrak panjang. Bisa berhenti kapan saja.</p>
+    <div class="paket" id="paket-list"></div>
+    <p class="note" id="paket-note"></p>
+  </div>
+</section>
+
+<section id="gratis">
+  <div class="c">
+    <div class="free">
+      <div>
+        <h2>Belum yakin? Coba dulu, gratis.</h2>
+        <p>Kirim 1 produk yang sedang Anda promosikan. Kami buatkan 3 desain dengan identitas toko Anda. Kalau suka, lanjut. Kalau tidak, tidak apa-apa.</p>
+      </div>
+      <div class="r"><a class="btn dark" data-wa="Halo Amajing Ads, saya mau coba 3 desain gratis. Produk yang ingin dipromosikan: " href="#">Minta contoh gratis</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="c" style="max-width:820px">
+    <div class="kick">Pertanyaan</div>
+    <h2>Yang sering ditanyakan</h2>
+    <details><summary>Apakah kontennya dibuat AI?</summary><p>Ya. Desain dan caption dibuat dengan bantuan AI agar cepat dan harganya terjangkau, lalu dicek manusia sebelum dikirim: harga, spek, nomor WA, dan ejaan.</p></details>
+    <details><summary>Saya tidak punya foto produk yang bagus. Bagaimana?</summary><p>Tidak masalah. Foto dari HP pun bisa kami rapikan. Kalau belum ada foto sama sekali, kami pakai ilustrasi perangkat yang bersih.</p></details>
+    <details><summary>Bagaimana kalau harga berubah?</summary><p>Kirim saja harga baru lewat WA. Revisi harga dan stok termasuk dalam paket.</p></details>
+    <details><summary>Cara bayarnya?</summary><p>Paket Coba dibayar setelah desain selesai dan Anda setujui. Paket bulanan dibayar di awal bulan lewat transfer.</p></details>
+    <details><summary>Apakah ada kontrak?</summary><p>Tidak ada kontrak panjang. Paket berjalan bulanan dan bisa dihentikan kapan saja.</p></details>
+    <details><summary>Bisa untuk toko di luar Malang?</summary><p>Saat ini kami fokus di Malang supaya bisa melayani lebih dekat. Toko di luar Malang tetap boleh bertanya.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="c">
+    <div><b style="color:#fff">Amajing Ads</b> · Promo jelas, toko ramai. · Bagian dari Amajing Labs</div>
+    <div><a href="https://forms.gle/fZAtNMCwKqhQhgpKA" target="_blank" rel="noopener">💬 Kirim masukan</a></div>
+  </div>
+</footer>
+
+<a class="wa-float" id="wa-float" data-wa="Halo Amajing Ads, saya mau tanya soal konten promo toko." href="#gratis">💬 Chat WA</a>
+
+<script src="assets/config.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/contoh.js"></script>
+<script>
+(function () {
+  var C = window.ADS_CONFIG, E = window.AdsEngine, D = window.ADS_CONTOH;
+
+  /* tombol WA */
+  document.querySelectorAll('[data-wa]').forEach(function (a) {
+    if (C.wa) { a.href = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(a.getAttribute('data-wa')); a.target = '_blank'; a.rel = 'noopener'; }
+    else if (a.id === 'wa-float') a.style.display = 'none';
+  });
+
+  /* paket */
+  var pl = document.getElementById('paket-list');
+  C.paket.forEach(function (p) {
+    var d = document.createElement('div'); d.className = 'pk' + (p.sorot ? ' sorot' : '');
+    d.innerHTML = (p.sorot ? '<span class="tag">Paling dipilih</span>' : '') +
+      '<h3>' + p.nama + '</h3><div class="hrg">' + E.fmtRp(p.harga) + '</div><div class="st">' + p.satuan + '</div>' +
+      '<ul>' + p.isi.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul>' +
+      '<a class="btn ' + (p.sorot ? 'volt' : 'dark') + '" data-wa="Halo Amajing Ads, saya tertarik paket ' + p.nama + '." href="#gratis">Pilih ' + p.nama + '</a>';
+    pl.appendChild(d);
+    var a = d.querySelector('a');
+    if (C.wa) { a.href = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(a.getAttribute('data-wa')); a.target = '_blank'; a.rel = 'noopener'; }
+  });
+  document.getElementById('paket-note').textContent = C.catatanPaket;
+
+  function cv(tpl, toko, produk) {
+    var c = document.createElement('canvas');
+    E.render(c, tpl, 'feed', toko, produk, null);
+    c.setAttribute('role', 'img');
+    c.setAttribute('aria-label', 'Contoh konten ' + toko.nama + (produk.nama ? ': ' + produk.nama : ''));
+    return c;
+  }
+
+  E.loadFonts('assets/').then(function () {
+    /* hero stack: 1 contoh dari tiap toko */
+    var st = document.getElementById('stack');
+    [[1, 0], [0, 0], [2, 1]].forEach(function (ij) { var t = D[ij[0]]; st.appendChild(cv(t.produk[ij[1]].tpl, t.toko, t.produk[ij[1]])); });
+
+    /* portofolio */
+    var tabs = document.getElementById('tabs'), porto = document.getElementById('porto');
+    function showStore(i) {
+      porto.innerHTML = '';
+      D[i].produk.forEach(function (p) {
+        var f = document.createElement('figure');
+        f.appendChild(cv(p.tpl, D[i].toko, p));
+        var nm = (E.TEMPLATES.filter(function (x) { return x.id === p.tpl; })[0] || {}).nama;
+        f.insertAdjacentHTML('beforeend', '<figcaption>' + nm + (p.nama ? ' · ' + p.nama : '') + '</figcaption>');
+        porto.appendChild(f);
+      });
+      tabs.querySelectorAll('button').forEach(function (b, k) { b.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+    }
+    D.forEach(function (d, i) {
+      var b = document.createElement('button'); b.setAttribute('role', 'tab'); b.textContent = d.toko.nama;
+      b.onclick = function () { showStore(i); }; tabs.appendChild(b);
+    });
+    showStore(0);
+  });
+})();
+</script>
+</body>
+</html>

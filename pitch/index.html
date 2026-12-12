@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Konsep Konten · Amajing Ads</title>
+<link rel="stylesheet" href="../assets/brand.css">
+<style>
+  .c { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  .bar { background: var(--ink); color: #fff; padding: 14px 0; }
+  .bar .c { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 600 13px var(--f-body); }
+  .logo { font: 800 18px var(--f-head); }
+  .logo span { color: var(--volt); }
+  .bar small { color: rgba(255,255,255,.65); }
+  .hero { background: var(--ink); color: #fff; padding: 30px 0 56px; }
+  .hero h1 { font: 800 clamp(30px, 4.6vw, 48px)/1.08 var(--f-head); letter-spacing: -.03em; margin: 0 0 14px; }
+  .hero h1 em { font-style: normal; color: var(--volt); }
+  .hero p { font-size: 17px; line-height: 1.6; color: rgba(255,255,255,.78); max-width: 640px; margin: 0; }
+  section { padding: 54px 0; }
+  h2 { font: 800 28px/1.15 var(--f-head); letter-spacing: -.02em; margin: 0 0 8px; }
+  .sub { color: var(--mute); margin: 0 0 26px; line-height: 1.6; }
+  .audit { display: grid; gap: 14px; }
+  .a { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; display: grid; grid-template-columns: 44px 1fr; gap: 14px; }
+  .a .n { width: 44px; height: 44px; border-radius: 12px; background: var(--volt); font: 800 18px var(--f-head); display: grid; place-items: center; }
+  .a h3 { font: 800 18px var(--f-head); margin: 2px 0 6px; }
+  .a p { margin: 0; color: var(--mute); line-height: 1.55; }
+  .a p b { color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid figure { margin: 0; }
+  .grid canvas { width: 100%; border-radius: 14px; display: block; box-shadow: 0 12px 26px rgba(14,18,34,.12); }
+  .grid figcaption { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font: 600 13px var(--f-body); color: var(--mute); gap: 8px; }
+  .grid button { font: 700 12px var(--f-body); border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  .rec { background: #fff; border: 2px solid var(--ink); border-radius: 22px; padding: 26px; display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; }
+  .rec .hrg { font: 800 34px var(--f-head); }
+  .rec ul { margin: 10px 0 0; padding-left: 18px; line-height: 1.7; }
+  .why { color: var(--mute); margin-top: 10px; line-height: 1.55; }
+  .btn { display: inline-flex; justify-content: center; font: 700 16px var(--f-body); padding: 14px 22px; border-radius: 14px; text-decoration: none; background: var(--volt); color: var(--ink); }
+  .btn.dark { background: var(--ink); color: #fff; }
+  .end { background: var(--ink); color: #fff; border-radius: 24px; padding: 34px; text-align: center; }
+  .end p { color: rgba(255,255,255,.75); line-height: 1.6; }
+  .optout { font-size: 13px; color: var(--mute); text-align: center; margin: 18px 0 40px; line-height: 1.6; }
+  .err { padding: 80px 20px; text-align: center; color: var(--mute); }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .rec { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="bar"><div class="c"><div class="logo">Amajing <span>Ads</span></div><small id="tgl"></small></div></div>
+<div id="app"><p class="err">Memuat…</p></div>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/engine.js"></script>
+<script>
+(function () {
+  var C = window.ADS_CONFIG, E = window.AdsEngine, app = document.getElementById('app');
+  var qs = new URLSearchParams(location.search);
+  var slug = (qs.get('t') || '').toLowerCase();
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fail(m) { app.innerHTML = '<p class="err">' + esc(m) + '</p>'; }
+  function show(d) { E.loadFonts('../assets/').then(function () { build(d); }); }
+
+  /* pratinjau dari dasbor (data belum disimpan, hanya di perangkat ini) */
+  if (qs.get('preview') === '1') {
+    var pv = null; try { pv = JSON.parse(localStorage.getItem('amajingAds.preview') || 'null'); } catch (e) {}
+    if (!pv || !pv.toko) return fail('Tidak ada data pratinjau.');
+    slug = 'pratinjau';
+    document.body.insertAdjacentHTML('afterbegin', '<div style="background:#ff4d3d;color:#fff;text-align:center;font:700 13px var(--f-body);padding:8px">PRATINJAU · belum dilihat calon klien</div>');
+    return show(pv);
+  }
+  if (!/^[a-z0-9-]{2,60}$/.test(slug)) return fail('Halaman tidak ditemukan.');
+
+  /* 1) Google Sheet lewat Apps Script (pitch berstatus Aktif, bisa diedit dari HP), 2) file statis data/<slug>.json */
+  function fromApi() {
+    if (!C.api) return Promise.reject();
+    return fetch(C.api + '?aksi=pitch&slug=' + encodeURIComponent(slug)).then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw 0; return j.data; });
+  }
+  function fromFile() { return fetch('data/' + slug + '.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  fromApi().catch(fromFile)
+    .then(show)
+    .catch(function () { fail('Halaman tidak ditemukan.'); });
+
+  function waLink(text) { return C.wa ? 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(text) : ''; }
+
+  function build(d) {
+    var t = d.toko, nm = esc(t.nama);
+    document.title = 'Konsep konten untuk ' + t.nama + ' · Amajing Ads';
+    document.getElementById('tgl').textContent = 'Disiapkan untuk ' + t.nama + (d.tanggal ? ' · ' + d.tanggal : '');
+    var pk = C.paket.filter(function (p) { return p.id === d.paketSaran; })[0] || C.paket[1];
+    var wa = waLink('Halo Amajing Ads, saya dari ' + t.nama + '. Saya sudah lihat konsepnya, mau tanya lebih lanjut.');
+    var waPk = waLink('Halo Amajing Ads, saya dari ' + t.nama + '. Saya tertarik paket ' + pk.nama + '.');
+
+    app.innerHTML =
+      '<header class="hero"><div class="c">' +
+        '<h1>Halo ' + esc(d.sapaan || 'Kak') + ', kami sudah buatkan <em>' + d.produk.length + ' konsep konten</em> untuk ' + nm + '.</h1>' +
+        '<p>' + esc(d.pembuka || ('Kami melihat akun dan profil ' + t.nama + ', lalu membuat contoh promo dengan warna dan kontak toko Anda. Contoh ini gratis dan boleh langsung dipakai.')) + '</p>' +
+      '</div></header>' +
+      '<section><div class="c"><h2>Konsep untuk ' + nm + '</h2><p class="sub">Semua memakai nama, warna, nomor WA, dan alamat toko Anda. Boleh diunduh dan langsung diposting.</p><div class="grid" id="grid"></div>' +
+        '<p class="sub" style="font-size:13px;margin-top:16px">' + esc(d.catatanProduk || 'Produk, spek, dan harga di atas hanya contoh untuk menunjukkan gaya desain. Versi asli akan memakai produk, harga, dan foto dari toko Anda.') + '</p></div></section>' +
+      (d.audit && d.audit.length ? '<section style="padding-top:0"><div class="c"><h2>Yang kami lihat</h2><p class="sub">Catatan singkat dari profil publik ' + nm + '. Ini peluang, bukan kritik.</p><div class="audit">' +
+        d.audit.map(function (a, i) { return '<div class="a"><div class="n">' + (i + 1) + '</div><div><h3>' + esc(a.judul) + '</h3><p>' + esc(a.temuan) + '<br><b>Saran:</b> ' + esc(a.saran) + '</p></div></div>'; }).join('') +
+        '</div></div></section>' : '') +
+      '<section style="padding-top:0"><div class="c"><div class="rec"><div>' +
+        '<div style="font:800 13px var(--f-head);letter-spacing:.08em;color:var(--blue);text-transform:uppercase">Paket yang kami sarankan</div>' +
+        '<h2 style="margin-top:6px">' + esc(pk.nama) + '</h2><ul>' + pk.isi.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
+        (d.alasanPaket ? '<p class="why">' + esc(d.alasanPaket) + '</p>' : '') +
+        '</div><div style="text-align:right"><div class="hrg">' + E.fmtRp(pk.harga) + '</div><div style="color:var(--mute);margin-bottom:14px">' + esc(pk.satuan) + '</div>' +
+        (waPk ? '<a class="btn dark" target="_blank" rel="noopener" href="' + waPk + '">Pilih ' + esc(pk.nama) + '</a>' : '') +
+        '</div></div></div></section>' +
+      '<section style="padding-top:0"><div class="c"><div class="end"><h2>Mau dibuatkan untuk produk lain?</h2>' +
+        '<p>Kirim daftar promo minggu ini lewat WhatsApp. Kami buatkan dalam 24 jam.</p>' +
+        (wa ? '<a class="btn" target="_blank" rel="noopener" href="' + wa + '">Chat Amajing Ads</a>' : '<p><b>Balas saja pesan kami sebelumnya.</b></p>') +
+        '</div><p class="optout">Halaman ini dibuat khusus untuk ' + nm + ' dari informasi publik. Kalau tidak berkenan, abaikan saja atau balas STOP, kami tidak akan menghubungi lagi.</p></div></section>';
+
+    var g = document.getElementById('grid');
+    d.produk.forEach(function (p, i) {
+      var c = document.createElement('canvas');
+      E.render(c, p.tpl || 'harga', 'feed', t, p, null);
+      c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Konsep ' + (i + 1) + ' untuk ' + t.nama);
+      var f = document.createElement('figure'); f.appendChild(c);
+      var nmT = (E.TEMPLATES.filter(function (x) { return x.id === p.tpl; })[0] || {}).nama || 'Konsep';
+      f.insertAdjacentHTML('beforeend', '<figcaption><span>' + esc(nmT) + '</span><button type="button">Unduh</button></figcaption>');
+      f.querySelector('button').onclick = function () {
+        c.toBlob(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = slug + '-konsep-' + (i + 1) + '.png'; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png');
+      };
+      g.appendChild(f);
+    });
+  }
+})();
+</script>
+</body>
+</html>

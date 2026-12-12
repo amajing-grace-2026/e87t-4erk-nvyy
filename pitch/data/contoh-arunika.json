@@ -1,0 +1,24 @@
+{
+  "_catatan": "CONTOH dengan toko fiktif. Salin file ini jadi <slug-toko>.json untuk tiap prospek. Buka: pitch/?t=<slug-toko>",
+  "tanggal": "12 Desember 2026",
+  "sapaan": "Kak",
+  "pembuka": "Kami melihat Instagram dan Google Maps Arunika Komputer. Ulasannya bagus sekali, tapi kontennya belum menunjukkan harga dan kelebihan toko. Jadi kami buatkan 3 contoh promo dengan warna dan kontak toko Anda. Gratis, boleh langsung dipakai.",
+  "toko": {
+    "nama": "Arunika Komputer", "tagline": "Laptop & aksesoris · Malang", "kota": "Malang",
+    "alamat": "Jl. Contoh Raya 12, Lowokwaru", "wa": "081200000001", "ig": "arunika.komputer",
+    "warna1": "#0f3d91", "warna2": "#ffc83d", "rating": "4.8", "ulasan": "320",
+    "usp": ["Garansi resmi 2 tahun", "Install software gratis", "Tukar tambah laptop lama", "Antar gratis area Malang"]
+  },
+  "produk": [
+    { "tpl": "harga", "kategori": "laptop", "nama": "Laptop Slim 14\" Core i5 untuk Kuliah", "spek": ["Core i5 gen 13", "RAM 16GB", "SSD 512GB", "Layar 14\" FHD"], "harga": 9499000, "hargaPromo": 8799000, "badge": "PROMO DESEMBER", "bonus": "Tas + mouse wireless" },
+    { "tpl": "trust", "kategori": "laptop" },
+    { "tpl": "cicilan", "kategori": "laptop", "nama": "Laptop Gaming 15,6\" RTX 4050", "spek": ["RTX 4050"], "harga": 15999000, "tenor": 12 }
+  ],
+  "audit": [
+    { "judul": "Rating Google 4,8 belum dipakai untuk promosi", "temuan": "320 ulasan bagus adalah bukti terkuat, tapi tidak pernah muncul di Instagram.", "saran": "Konten \"Kenapa belanja di kami\" sebulan sekali, seperti konsep kedua di atas." },
+    { "judul": "Harga jarang ditulis", "temuan": "Sebagian besar postingan tanpa harga, pembeli harus DM dulu.", "saran": "Tulis harga promo besar-besar. Pembeli yang tahu harga lebih cepat chat." },
+    { "judul": "Posting tidak rutin", "temuan": "Postingan terakhir sekitar 3 minggu lalu.", "saran": "Minimal 2 konten per minggu agar toko terlihat aktif." }
+  ],
+  "paketSaran": "starter",
+  "alasanPaket": "8 konten sebulan cukup untuk 2 posting per minggu, pas untuk mulai rutin tanpa repot."
+}
