@@ -7,7 +7,8 @@ var FILES = ['dasbor/index.html', 'dasbor/dasbor.css', 'dasbor/dasbor.js', 'dasb
 
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSI; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+  // Cache Storage dipakai bersama semua aplikasi di origin ini: hapus hanya cache lama milik sendiri
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return /^amajing-ads-v\d+$/.test(k) && k !== VERSI; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
@@ -16,5 +17,5 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(fetch(e.request).then(function (r) {
     if (r.ok) { var cp = r.clone(); caches.open(VERSI).then(function (c) { c.put(e.request, cp); }); }
     return r;
-  }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
+  }).catch(function () { return caches.match(e.request, { ignoreSearch: true, cacheName: VERSI }); }));
 });
